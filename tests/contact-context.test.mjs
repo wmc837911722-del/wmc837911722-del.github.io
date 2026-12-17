@@ -104,7 +104,16 @@ test("homepage renders early selected work, native compact guide, and contact so
     assert.ok(html.indexOf('id="featured-work"') < html.indexOf('id="services"'));
     assert.equal((html.match(/class="featured-work-card"/g) ?? []).length, 4);
     assert.match(html, /href="#featured-work"/);
-    assert.match(html, /id="experience"/);
+    const experience = html.match(/<section[^>]*id="experience"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+    assert.ok(experience);
+    const roles = [...experience.matchAll(/<h3>([^<]+)<\/h3>/g)].map((match) => match[1]);
+    const en = path.startsWith("en/");
+    assert.deepEqual(roles, en
+      ? ["Vibe Coding Engineer", "Java Full-Stack &amp; AI Application Engineer"]
+      : ["Vibe Coding 工程师", "Java 全栈 &amp; AI 应用开发工程师"]);
+    assert.match(experience, /2026\.07.*(?:至今|Present)/);
+    assert.ok(experience.includes("2025.05 – 2026.07"));
+    assert.doesNotMatch(experience, /2024\.09|2025\.04/);
     assert.match(html, /href="\/fengyu-fde\.pdf" download/);
     assert.match(html, /DeepSeek Bot/);
     assert.match(html, /Vibe Coding/);

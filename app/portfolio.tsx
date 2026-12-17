@@ -244,17 +244,10 @@ const timeline = [
   ],
   [
     "2025.05 – 2026.07",
-    "Java 全栈与 AI 应用开发",
+    "Java 全栈 & AI 应用开发工程师",
     "开发企业 RAG 助手和采购文件审查工具。独立开发室内设计出图平台，统一接入 30 多个模型及服务商。",
-    "Full-stack & AI Engineer",
+    "Java Full-Stack & AI Application Engineer",
     "Built enterprise retrieval and procurement review tools. Independently built an interior rendering platform with a common interface for over 30 AI models and providers.",
-  ],
-  [
-    "2024.09 – 2025.04",
-    "Java 开发工程师",
-    "参与业务系统后端开发，负责接口、数据库操作、缓存、权限控制和前后端联调。",
-    "Java Developer",
-    "Worked on business applications, including APIs, database operations, caching, access controls and front-end integration.",
   ],
 ];
 export function Experience({ locale }: { locale: Locale }) {
@@ -262,7 +255,7 @@ export function Experience({ locale }: { locale: Locale }) {
   return (
     <section className="experience wrap" id="experience">
       <div>
-        <h2>{zh ? "工作经历" : "Experience"}</h2>
+        <h2>{zh ? "核心工作经历" : "Selected experience"}</h2>
         <a className="text-action" href="/fengyu-fde.pdf" download>
           {zh ? "下载简历" : "Download CV (中文)"}
           <Icon name="download" />
