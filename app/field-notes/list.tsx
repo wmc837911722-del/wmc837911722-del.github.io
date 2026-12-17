@@ -31,7 +31,7 @@ export function FieldNotes({ locale }: { locale: Locale }) {
         </div>
         <a className="notes-feature" href={notePath(vibeNote)} hrefLang="zh-CN">
           <strong>{zh ? vibeNote.title : vibeNote.en[1]}</strong>
-          <p>{zh ? vibeNote.summary : "A duplicate submission exercise with Claude Code, scripted checks, and read-only Codex reviews. Article in Chinese."}</p>
+          <p>{zh ? vibeNote.summary : "My local Java and architecture skills helped me write consistent code. Our CRM team took it further by keeping shared skills, engineering rules, product requirements and acceptance cases in the same repository. Article in Chinese."}</p>
           <span>{zh ? "阅读完整复盘" : "Read in Chinese"}<Icon name="right" /></span>
         </a>
       </section>

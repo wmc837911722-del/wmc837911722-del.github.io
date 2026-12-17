@@ -54,9 +54,9 @@ export const fdeNotes = [
 export const vibeNote = {
   slug: "verification-loop",
   topic: "Vibe Coding",
-  title: "AI 写完代码，谁来证明它做对了？",
-  summary: "用一次重复提交推演我的开发流程。先写清业务约束，再让 Claude Code 实现、脚本跑检查、Codex 审查证据，最后决定该修复还是停下来。",
-  en: ["Vibe Coding", "The AI wrote the code. How do I verify the change?"],
+  title: "我为什么把 Skill 放进项目仓库？",
+  summary: "我装好了 Java 和架构设计 Skill，团队合并代码时却碰上了几套写法。后来我们把共用的 Skill 和工程规范放进 CRM 仓库，产品经理也把需求和验收用例放了进来。",
+  en: ["Vibe Coding", "Why I moved AI skills from my laptop into the project repository"],
 } as const;
 
 export const notes = [...fdeNotes, vibeNote];
