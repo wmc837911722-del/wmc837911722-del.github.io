@@ -91,13 +91,13 @@ html:has(dialog[open]) {overflow:hidden}
 .project-dialog a{margin-top:22px}
 .close-dialog{display:grid;place-items:center;position:absolute;top:14px;right:14px;width:44px;height:44px}
 .experience,.portfolio .about,.portfolio .section,.portfolio .contact{border-top:1px solid var(--rule);padding:64px 0;margin-block:0;background:none;color:var(--fg)}
-.experience,.about-copy {display:grid;grid-template-columns:28% minmax(0,1fr);gap:6%}
+.experience,.about-copy,.fde-learning {display:grid;grid-template-columns:28% minmax(0,1fr);gap:6%}
 .experience .text-action{color:var(--accent);margin-top:16px;width:max-content}
 .experience li+li{margin-top:25px;padding-top:25px;border-top:1px solid var(--rule)}
 .experience li h3{font-size:20px;font-weight:650}
 .experience li span{color:var(--copy);font-size:14px;font-variant-numeric:tabular-nums}
 .experience li p{margin-top:10px;max-width:43em}
-.portfolio :is(.partner-intro,.service-main p,.service-card ul,.steps p,.fde-learning-audience span,.fde-learning-path p,.fde-learning-proof p,.fde-learning-proof small){color:var(--copy)}
+.portfolio :is(.partner-intro,.service-main p,.service-card ul,.steps p){color:var(--copy)}
 
 .archive-heading,
 .archive-heading button,
@@ -285,12 +285,10 @@ html:has(dialog[open]) {overflow:hidden}
 .cooperation .ticker {color:var(--fg);background:var(--wash);border:none;border-radius:9px}
 .cooperation .ticker-group{font-size:18px;padding:18px 0}
 .cooperation .ticker-group i{background:var(--accent)}
-.portfolio .fde-learning{--fde-accent:var(--accent)}
-.portfolio .fde-learning::before,.portfolio .contact::before{content:none}
-.portfolio .fde-learning-intro{margin:19px 0}
-.portfolio .fde-learning>.fde-learning-actions{margin:0;padding:0}
-.portfolio .fde-learning-link{font-size:14px;border-radius:8px}
-.portfolio .fde-learning-details{margin-top:24px}
+.fde-learning-actions {display:flex;flex-wrap:wrap;gap:0 24px;margin-top:10px}
+.fde-learning-actions .text-action {color:var(--accent)}
+.fde-learning-actions .text-action:hover {text-decoration:underline;text-underline-offset:5px}
+.portfolio .contact::before{content:none}
 .portfolio .contact {min-height:0;overflow:visible}
 .portfolio .contact-bottom{align-items:start;margin-top:26px;border:0;padding:0;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
 .portfolio .contact-actions{gap:0;margin:0}
@@ -359,8 +357,10 @@ html:has(dialog[open]) {overflow:hidden}
   .fy-action{min-height:46px;padding:0 20px;font-size:14px}
   .portfolio h2,.portfolio .contact h2,.project-dialog h2{font-size:28px}
   .folio,.experience,.portfolio .about,.portfolio .section,.portfolio .contact{padding:38px 0}
-  .experience,.about-copy{grid-template-columns:1fr;gap:22px}
+  .experience,.about-copy,.fde-learning{grid-template-columns:1fr;gap:22px}
   .experience .text-action{margin-top:4px}
+  .fde-learning-actions {column-gap:16px}
+  .fde-learning-actions .text-action {font-size:14px;gap:5px}
   .experience li h3{font-size:18px}
   .portfolio .about-copy>p:last-child{font-size:15px}
   .folio-grid{gap:28px 18px}
@@ -417,7 +417,6 @@ html:has(dialog[open]) {overflow:hidden}
 .portfolio .service-card:is(:hover,:focus-visible) :is(.service-main>p,.service-number,li),
 .portfolio .service-card:is(:hover,:focus-visible) li::before{color:var(--interactive-fg)}
 .portfolio .service-card:is(:hover,:focus-visible) .card-arrow{background:var(--interactive-fg);color:var(--interactive-bg);border-color:transparent}
-.portfolio .fde-learning-capstone-copy>p:last-child{color:#fff}
 .case-detail-actions a{border-radius:9px;min-height:54px;font-size:15px}
 .case-detail-actions .primary-button{padding:0 20px;display:inline-flex;align-items:center;justify-content:space-between;gap:14px;font-weight:650}
 .case-detail-actions .primary-button:hover{color:#fff;background:var(--button)}

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
+const portfolio = readFileSync(new URL("../app/portfolio.css", import.meta.url), "utf8");
 const page = readFileSync(new URL("../app/home.tsx", import.meta.url), "utf8");
 const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
 const copy = readFileSync(new URL("../app/site-copy.ts", import.meta.url), "utf8");
@@ -27,7 +28,6 @@ test("service card hover keeps the control inside its grid cell", () => {
 });
 
 test("the greeting uses local display fonts and has a mobile size", () => {
-  const portfolio = readFileSync(new URL("../app/portfolio.css", import.meta.url), "utf8");
   assert.match(portfolio, /sign\.woff2/);
   assert.match(portfolio, /ink\.woff2/);
   assert.match(portfolio, /@media\s*\(max-width:\s*750px\)[\s\S]*?h1\.hello/);
@@ -69,19 +69,8 @@ test("FDE learning guide is a semantic, ordered section between about and contac
   assert.match(learning, /<h2 id="fde-learning-title">/);
   assert.match(learning, /aria-labelledby="fde-learning-title"/);
   assert.match(contact, /id="contact-title"/);
-  assert.match(learning, /<dl className="fde-learning-facts section-reveal">/);
-  assert.match(learning, /copy\.fdeLearning\.facts\.map\(\(fact\) => \(/);
-  assert.match(learning, /<dt>\{fact\.label\}<\/dt>/);
-  assert.match(learning, /<dd>\{fact\.value\}<\/dd>/);
-  assert.match(
-    learning,
-    /<ol className="fde-learning-path" aria-label=\{copy\.fdeLearning\.pathLabel\}>/,
-  );
-  assert.match(learning, /copy\.fdeLearning\.stages\.map\(\(stage\) => \(/);
-  assert.match(learning, /<h3>\{stage\.title\}<\/h3>/);
-  assert.match(learning, /<p>\{stage\.description\}<\/p>/);
-  assert.match(learning, /<article className="fde-learning-capstone section-reveal">/);
-  assert.match(learning, /<small>\{copy\.fdeLearning\.disclaimer\}<\/small>/);
+  assert.match(learning, /<p className="fde-learning-intro">\{copy\.fdeLearning\.intro\}<\/p>/);
+  assert.doesNotMatch(learning, /<(details|article|dl|ol)\b/);
 });
 
 test("FDE learning guide exposes two accurate, safe and responsive external actions", () => {
@@ -97,7 +86,7 @@ test("FDE learning guide exposes two accurate, safe and responsive external acti
   const githubProfile = seo.match(
     /export const GITHUB_PROFILE_URL = "([^"]+)"/,
   )?.[1];
-  const linkRule = css.match(/\.fde-learning-link\s*\{([^}]*)\}/)?.[1];
+  const linkRule = portfolio.match(/\.text-action\s*\{([^}]*min-height:[^}]*)\}/)?.[1];
   const minHeight = Number(linkRule?.match(/min-height:\s*([\d.]+)px/)?.[1]);
 
   assert.equal(primaryOrigin, "https://wmc837911722-del.github.io");
@@ -114,7 +103,7 @@ test("FDE learning guide exposes two accurate, safe and responsive external acti
   assert.equal(`${githubProfile}/fde-learning`, "https://github.com/wmc837911722-del/fde-learning");
   assert.equal(links.length, 2, "expected one guide link and one repository link");
   assert.match(learning, /href=\{FDE_LEARNING_URL\}/);
-  assert.match(learning, /href=\{FDE_LEARNING_REPOSITORY_URL\}/);
+  assert.match(learning, /href=\{FDE_TEMPLATES_URL\}/);
   for (const link of links) {
     assert.match(link, /hrefLang="zh-CN"/);
     assert.match(link, /target="_blank"/);
@@ -128,22 +117,10 @@ test("FDE learning guide exposes two accurate, safe and responsive external acti
   assert.doesNotMatch(learning, /<button\b/);
   assert.ok(linkRule, "expected a shared FDE learning link rule");
   assert.ok(minHeight >= 44, "FDE learning links should have at least a 44px target");
-  assert.match(
-    css,
-    /@media\s*\(max-width:\s*799px\)[\s\S]*?\.fde-learning-facts,\s*\.fde-learning-path\s*\{[^}]*grid-template-columns:\s*1fr/s,
-  );
-  assert.match(
-    css,
-    /@media\s*\(max-width:\s*799px\)[\s\S]*?\.fde-learning-actions\s*\{[^}]*grid-template-columns:\s*1fr/s,
-  );
-  assert.match(
-    css,
-    /@media\s*\(max-width:\s*980px\)[\s\S]*?\.fde-learning-capstone\s*\{[^}]*grid-template-columns:\s*1fr/s,
-  );
-  assert.doesNotMatch(
-    css,
-    /\.fde-learning(?:-[\w-]+)?[^{}]*\{[^}]*width:\s*100vw/s,
-  );
+  assert.equal((learning.match(/className="text-action"/g) ?? []).length, 2);
+  assert.match(portfolio, /\.fde-learning-actions\s*\{[^}]*flex-wrap:\s*wrap/);
+  assert.match(portfolio, /@media\s*\(max-width:\s*750px\)[\s\S]*?\.fde-learning\s*\{[^}]*grid-template-columns:\s*1fr/);
+  assert.doesNotMatch(portfolio, /\.fde-learning(?:-[\w-]+)?[^{}]*\{[^}]*width:\s*100vw/);
 });
 
 test("all seven cases are complete on-site with explicit, safe actions", () => {

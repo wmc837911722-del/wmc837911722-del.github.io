@@ -7,7 +7,7 @@ import { siteCopy, type Locale } from "./site-copy";
 import { contactBrief, contactPath, readContactContext, resolveContactContext, restoreInitialContactAnchor, type ContactContext } from "./contact-context";
 import {
   GITHUB_PROFILE_URL,
-  FDE_LEARNING_REPOSITORY_URL,
+  FDE_TEMPLATES_URL,
   FDE_LEARNING_URL,
   casePath,
   homeStructuredData,
@@ -724,71 +724,34 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
       </section>
 
       <section className="section fde-learning" id="fde-learning" aria-labelledby="fde-learning-title">
-        <h2 id="fde-learning-title">{zh?"FDE 教程":"FDE field guide"}</h2>
-        <p className="fde-learning-intro">{zh?"我把从理解业务到上线验收的过程写成了一套中文教程，包含 3 个递进式项目和可复用的交付模板。":"My Chinese-language guide to field engineering, with three hands-on projects and reusable templates for discovery, evaluation and delivery."}</p>
-            <div className="fde-learning-actions">
-              <a
-                className="fde-learning-link fde-learning-link--primary"
-                href={FDE_LEARNING_URL}
-                hrefLang="zh-CN"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span>{copy.fdeLearning.primaryCta}</span>
-                <span aria-hidden="true">↗</span>
-                <span className="sr-only">{copy.fdeLearning.newWindow}</span>
-              </a>
-              <a
-                className="fde-learning-link"
-                href={FDE_LEARNING_REPOSITORY_URL}
-                hrefLang="zh-CN"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span>{copy.fdeLearning.repositoryCta}</span>
-                <span aria-hidden="true">↗</span>
-                <span className="sr-only">{copy.fdeLearning.newWindow}</span>
-              </a>
-            </div>
-        <details className="fde-learning-details" onToggle={refreshScrollLayout}>
-          <summary>{copy.fdeLearning.expandLabel}</summary>
-            <p className="fde-learning-audience">
-              <strong>{copy.fdeLearning.audienceLabel}</strong>
-              <span>{copy.fdeLearning.audience}</span>
-            </p>
-        <dl className="fde-learning-facts section-reveal">
-          {copy.fdeLearning.facts.map((fact) => (
-            <div key={fact.id}>
-              <dt>{fact.label}</dt>
-              <dd>{fact.value}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <ol className="fde-learning-path" aria-label={copy.fdeLearning.pathLabel}>
-          {copy.fdeLearning.stages.map((stage) => (
-            <li className="section-reveal" key={stage.id}>
-              <span>{stage.number}</span>
-              <h3>{stage.title}</h3>
-              <p>{stage.description}</p>
-            </li>
-          ))}
-        </ol>
-
-        <article className="fde-learning-capstone section-reveal">
-          <div className="fde-learning-capstone-copy">
-            <p className="kicker">{copy.fdeLearning.capstoneLabel}</p>
-            <h3>{copy.fdeLearning.capstoneTitle}</h3>
-            <p>{copy.fdeLearning.capstoneBody}</p>
+        <h2 id="fde-learning-title">{copy.header.fdeLearning}</h2>
+        <div>
+          <p className="fde-learning-intro">{copy.fdeLearning.intro}</p>
+          <div className="fde-learning-actions">
+            <a
+              className="text-action"
+              href={FDE_LEARNING_URL}
+              hrefLang="zh-CN"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {copy.fdeLearning.primaryCta}
+              <Icon name="arrow" />
+              <span className="sr-only">{copy.fdeLearning.newWindow}</span>
+            </a>
+            <a
+              className="text-action"
+              href={FDE_TEMPLATES_URL}
+              hrefLang="zh-CN"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {copy.fdeLearning.repositoryCta}
+              <Icon name="arrow" />
+              <span className="sr-only">{copy.fdeLearning.newWindow}</span>
+            </a>
           </div>
-          <div className="fde-learning-proof">
-            <strong>{copy.fdeLearning.proofLabel}</strong>
-            <p>{copy.fdeLearning.proof}</p>
-            <small>{copy.fdeLearning.disclaimer}</small>
-
-          </div>
-        </article>
-        </details>
+        </div>
       </section>
 
       <section className="contact" id="contact">

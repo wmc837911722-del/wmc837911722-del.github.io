@@ -98,7 +98,7 @@ test("brief starts with the scenario, pain and desired change; logistics are opt
   for (const field of ["Existing data or systems", "Target timeline", "Budget range"]) assert.ok(en.includes(`${field} (optional)`));
 });
 
-test("homepage renders early selected work, native compact guide, and contact source controls", async () => {
+test("homepage renders early selected work, direct guide links, and contact source controls", async () => {
   for (const path of ["index.html", "en/index.html"]) {
     const html = await readFile(new URL(`../dist-github-pages/${path}`, import.meta.url), "utf8");
     assert.ok(html.indexOf('id="featured-work"') < html.indexOf('id="services"'));
@@ -127,8 +127,8 @@ test("homepage renders early selected work, native compact guide, and contact so
     }
     const pdf = await readFile(new URL("../dist-github-pages/fengyu-fde.pdf", import.meta.url));
     assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
-    assert.match(html, /<details class="fde-learning-details">/);
-    assert.doesNotMatch(html, /<details class="fde-learning-details"[^>]*\bopen/);
+    assert.match(html, /class="fde-learning-actions"/);
+    assert.doesNotMatch(html, /class="fde-learning-details"/);
     assert.match(html, /<details class="contact-brief-preview">/);
   }
   const source = await readFile(new URL("../app/home.tsx", import.meta.url), "utf8");
@@ -136,7 +136,6 @@ test("homepage renders early selected work, native compact guide, and contact so
   assert.match(source, /window\.location\.search/);
   assert.match(source, /copy\.contact\.clearContext/);
   assert.match(source, /contactBrief\(locale, contactContext\)/);
-  assert.match(source, /fde-learning-details" onToggle=\{refreshScrollLayout\}/);
   assert.match(source, /contact-brief-preview" onToggle=\{refreshScrollLayout\}/);
   assert.match(source, /ScrollTrigger\.refresh\(true\)/);
   assert.match(source, /ScrollTrigger\.addEventListener\("refresh", scheduleContactLanding\)/);

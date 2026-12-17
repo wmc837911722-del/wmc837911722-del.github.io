@@ -19,7 +19,7 @@ GitHub profile: https://github.com/wmc837911722-del
 - Public Chinese guide: https://wmc837911722-del.github.io/fde-learning/
 - Repository and templates: https://github.com/wmc837911722-del/fde-learning
 - Audience: developers with programming fundamentals and no prior FDE experience
-- Standard path: 20–28 weeks, six capability dimensions, three progressive projects
+- Standard path: 24 weeks. Build an enterprise Q&A assistant and practice user interviews, retrieval evaluation and launch checks.
 - The guide does not guarantee employment; current target-role requirements remain authoritative
 
 ## FDE and Vibe Coding field notes (Chinese)

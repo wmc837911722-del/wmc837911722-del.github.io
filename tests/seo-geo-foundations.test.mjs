@@ -284,6 +284,8 @@ function assertLearningResource(entities) {
   assert.equal(resource.sameAs, fdeLearningRepository);
   assert.equal(resource.inLanguage, "zh-CN");
   assert.equal(resource.learningResourceType, "Guide");
+  assert.deepEqual(resource.teaches, ["需求访谈", "检索评测", "上线验收"]);
+  for (const topic of resource.teaches) assert.ok(resource.description.includes(topic));
   assert.deepEqual(resource.creator, { "@id": `${primaryRoot}#person` });
   assert.ok(
     people.some((person) => person["@id"] === resource.creator["@id"]),
@@ -474,6 +476,7 @@ test("both generated deployments publish robots and a canonical sitemap", async 
 test("llms.txt publishes both FDE learning destinations", async () => {
   const llms = await readRequiredFile("public/llms.txt", "public llms.txt");
 
+  assert.match(llms, /Standard path: 24 weeks\b/);
   assert.ok(llms.includes(fdeLearningUrl), "llms.txt should link to the public FDE guide");
   assert.ok(
     llms.includes(fdeLearningRepository),

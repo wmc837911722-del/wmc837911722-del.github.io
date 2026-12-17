@@ -4,6 +4,7 @@ export const PRIMARY_SITE_URL = "https://wmc837911722-del.github.io";
 export const GITHUB_PROFILE_URL = "https://github.com/wmc837911722-del";
 export const FDE_LEARNING_URL = `${PRIMARY_SITE_URL}/fde-learning/`;
 export const FDE_LEARNING_REPOSITORY_URL = `${GITHUB_PROFILE_URL}/fde-learning`;
+export const FDE_TEMPLATES_URL = FDE_LEARNING_REPOSITORY_URL + "/tree/main/templates";
 const FDE_LEARNING_RESOURCE_ID = `${FDE_LEARNING_REPOSITORY_URL}#learning-resource`;
 
 export const localePaths: Record<Locale, string> = {
@@ -152,7 +153,7 @@ function learningResourceNode() {
       educationalRole: "learner",
       audienceType: "Developers with programming fundamentals and no prior FDE experience",
     },
-    teaches: guide.stages.map(({ title }) => title),
+    teaches: ["需求访谈", "检索评测", "上线验收"],
     creator: { "@id": `${PRIMARY_SITE_URL}/#person` },
     isPartOf: { "@id": `${PRIMARY_SITE_URL}/#website` },
   };
