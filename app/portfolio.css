@@ -433,3 +433,32 @@ html:has(dialog[open]) {overflow:hidden}
   .case-detail-technology .case-detail-actions{grid-template-columns:1fr}
   .case-detail-header .nav-cta{font-size:13px;min-width:0}
 }
+
+.wechat-id {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  min-height: 44px;
+  position: relative;
+  font-size: 14px;
+  color: var(--copy);
+  white-space: nowrap;
+}
+.wechat-id strong { color: var(--fg); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; user-select: all; }
+.wechat-id .glyph, .wechat-id:hover strong { color: var(--accent); }
+.introduction .wechat-id { margin-top: 10px; }
+.contact-actions .wechat-id { width: 100%; min-height: 52px; border-bottom: 1px solid var(--rule); font-size: 16px; }
+.contact-actions .wechat-id .glyph { margin-left: auto; }
+.wechat-id [role="status"]:not(:empty) {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% - 3px);
+  right: 0;
+  padding: 5px 10px;
+  background: var(--fg);
+  color: var(--canvas);
+  font-size: 13px;
+  border-radius: 6px;
+  pointer-events: none;
+}
+.note-bar .wechat-id [role="status"]:not(:empty) { top: calc(100% - 3px); bottom: auto; }

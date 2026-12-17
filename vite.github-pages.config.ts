@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   root: "github-pages",
+  envDir: "..",
   base: "/",
   publicDir: "../public",
   plugins: [react()],

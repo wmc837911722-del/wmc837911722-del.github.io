@@ -1,7 +1,8 @@
 "use client";
 
 import { type MouseEvent, useEffect, useRef, useState } from "react";
-import { Mark, Icon, SelectedWork, Experience, EmailCopy } from "./portfolio";
+import { Mark, Icon, SelectedWork, Experience } from "./portfolio";
+import { EmailCopy, WeChatID } from "./contact-copy";
 import { FieldNotes } from "./field-notes/list";
 import { siteCopy, type Locale } from "./site-copy";
 import { contactBrief, contactPath, readContactContext, resolveContactContext, restoreInitialContactAnchor, type ContactContext } from "./contact-context";
@@ -586,6 +587,7 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
               <a className="fy-action strong" href="#featured-work">{zh?"查看项目":"View projects"}<Icon name="down"/></a>
               <a className="fy-action" href="/fengyu-fde.pdf" download><Icon name="download"/>{zh?"下载简历":"CV (中文)"}</a>
             </div>
+            <WeChatID locale={locale} />
           </div>
         </div>
       </section>
@@ -785,7 +787,8 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
             </div>
           </div>
           <div className="contact-actions">
-            <details className="qr-disclosure"><summary>{zh?"微信联系":"WeChat"}</summary>
+            <WeChatID locale={locale} />
+            <details className="qr-disclosure"><summary>{zh?"微信二维码":"WeChat QR code"}</summary>
             <figure className="contact-wechat">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img

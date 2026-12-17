@@ -1,3 +1,4 @@
+import { WeChatID } from "../contact-copy";
 import { absoluteSiteUrl, jsonLd, localePaths } from "../seo";
 import { fdeNotes, hasDemo, noteMetadata, notePath, projectPath, vibeNotes, type Note } from "./catalog";
 import { packSize } from "./pack-size";
@@ -71,6 +72,7 @@ export default function FieldNote({ note }: { note: Note }) {
           <a href={"project" in note ? projectPath(note) : "/#field-notes"}>
             {"project" in note ? "项目概览" : "FDE 复盘"}
           </a>
+          <WeChatID locale="zh" />
         </div>
       </header>
       <article className="wrap note-article">

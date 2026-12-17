@@ -30,6 +30,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Build static site
+        env:
+          VITE_PUBLIC_WECHAT_ID: ${{ vars.VITE_PUBLIC_WECHAT_ID }}
         run: npm run build:github-pages
       - name: Configure Pages
         uses: actions/configure-pages@v6

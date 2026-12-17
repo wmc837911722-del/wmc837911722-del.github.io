@@ -102,3 +102,28 @@ test("WeChat QR layout remains recognizable without overflowing desktop or mobil
     /\.(?:contact-wechat|contact-wechat-qr)[^{]*\{[^}]*width:\s*100vw/s,
   );
 });
+
+test("public WeChat ID is a copy action and never a telephone link", async () => {
+  const mirror = new URL("../dist-github-pages/", import.meta.url);
+  const home = await readFile(new URL("index.html", mirror), "utf8");
+  const configured = !!process.env.VITE_PUBLIC_WECHAT_ID?.trim() || home.includes('class="wechat-id"');
+  const pages = [
+    ["index.html", "微信号", 2],
+    ["en/index.html", "WeChat ID", 2],
+    ["field-notes/verification-loop/index.html", "微信号", 1],
+    ["field-notes/customer-handover/index.html", "微信号", 1],
+  ];
+  for (const [path, label, count] of pages) {
+    const html = await readFile(new URL(path, mirror), "utf8");
+    const controls = [...html.matchAll(/<button[^>]*class="wechat-id"[^>]*>(.*?)<\/button>/gs)];
+    assert.equal(controls.length, configured ? count : 0);
+    for (const [, content] of controls) {
+      assert.ok(content.includes(label));
+      const id = content.match(/<strong>([^<]+)<\/strong>/)?.[1];
+      assert.ok(id && home.includes("<strong>" + id + "</strong>"));
+      if (process.env.VITE_PUBLIC_WECHAT_ID) assert.equal(id, process.env.VITE_PUBLIC_WECHAT_ID.trim());
+    }
+    assert.ok(html.includes('content="telephone=no"'));
+    assert.doesNotMatch(html, /href="tel:|"telephone"\s*:/i);
+  }
+});
