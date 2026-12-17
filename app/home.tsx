@@ -2,6 +2,7 @@
 
 import { type MouseEvent, useEffect, useRef, useState } from "react";
 import { Mark, Icon, SelectedWork, Experience, EmailCopy } from "./portfolio";
+import { FieldNotes } from "./field-notes/list";
 import { siteCopy, type Locale } from "./site-copy";
 import { contactBrief, contactPath, readContactContext, resolveContactContext, restoreInitialContactAnchor, type ContactContext } from "./contact-context";
 import {
@@ -514,6 +515,8 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
           <nav aria-label={copy.header.navLabel} id="primary-nav" data-open={menuOpen}>
             <a href="#featured-work">{zh?"精选项目":"Projects"}</a>
             <a href="#experience">{zh?"工作经历":"Experience"}</a>
+            <a href="#field-notes">{zh?"实战复盘":"Field notes"}</a>
+            <a href="#vibe-coding">Vibe Coding</a>
             <a href="#case-study">{copy.header.caseStudy}</a>
             <a href="#fde-learning">{copy.header.fdeLearning}</a>
             <a className="menu-contact" href="#contact">{zh?"联系我":"Contact"}</a>
@@ -589,6 +592,7 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
 
       <SelectedWork locale={locale}/>
       <Experience locale={locale}/>
+      <FieldNotes locale={locale}/>
 
       <ProjectArchive locale={locale} selectContact={selectContact} />
 

@@ -22,6 +22,16 @@ GitHub profile: https://github.com/wmc837911722-del
 - Standard path: 20–28 weeks, six capability dimensions, three progressive projects
 - The guide does not guarantee employment; current target-role requirements remain authoritative
 
+## FDE and Vibe Coding field notes (Chinese)
+
+- https://wmc837911722-del.github.io/field-notes/pack-size/
+- https://wmc837911722-del.github.io/field-notes/customer-handover/
+- https://wmc837911722-del.github.io/field-notes/product-research/
+- https://wmc837911722-del.github.io/field-notes/ticket-dispatch/
+- https://wmc837911722-del.github.io/field-notes/live-schedule/
+- https://wmc837911722-del.github.io/field-notes/factory-qa/
+- https://wmc837911722-del.github.io/field-notes/verification-loop/
+
 ## Public case studies
 
 - https://wmc837911722-del.github.io/cases/interior-design-ai-platform/

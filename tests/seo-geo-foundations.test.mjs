@@ -582,3 +582,22 @@ test("Sites serves both localized roots and the seven case routes with indexable
     });
   }
 });
+
+test("field note routes render their own article and canonical URL on Sites", async () => {
+  const base = "dist-github-pages/field-notes/";
+  const slugs = await readdir(new URL(base, projectRoot));
+  assert.equal(slugs.length, 7);
+  for (const slug of slugs) {
+    const route = `/field-notes/${slug}/`;
+    const page = await fetchSitesDocument(route);
+    assert.equal(page.status, 200, route);
+    const html = await page.text();
+    const mirror = await readRequiredFile(`${base}${slug}/index.html`, route);
+    const heading = mirror.match(/<h1>([^<]+)<\/h1>/)?.[1];
+    assert.ok(heading && html.includes(`<h1>${heading}</h1>`), route);
+    assert.ok(html.includes(`rel="canonical" href="${primaryOrigin}${route}"`), route);
+    assert.match(html, /<details\b/);
+  }
+  const missing = await fetchSitesDocument("/field-notes/no-such-note/");
+  assert.equal(missing.status, 404);
+});

@@ -6,6 +6,8 @@ import { getProject } from "../../app/seo";
 import "../../app/globals.css";
 import "./github-pages.css";
 import "../../app/portfolio.css";
+import "../../app/field-notes.css";
+import { notes, notePath } from "../../app/field-notes/catalog";
 
 const rootElement = document.getElementById("root");
 
@@ -13,21 +15,26 @@ if (!rootElement) {
   throw new Error("Missing #root element");
 }
 
-const path = window.location.pathname.replace(/\/+$/, "") || "/";
+const path = window.location.pathname.replace(/\/index\.html$/, "/").replace(/\/+$/, "") || "/";
 const caseMatch = path.match(/^\/cases\/([^/]+)$/);
 const caseId = caseMatch?.[1];
-const page = caseId && getProject("zh", caseId)
-  ? <CaseDetail caseId={caseId} locale="zh" />
-  : <Home initialLocale={path === "/en" ? "en" : "zh"} />;
+const note = notes.find((item) => notePath(item) === path + "/");
 
-const app = (
-  <StrictMode>
-    {page}
-  </StrictMode>
-);
+const render = (page: React.ReactElement) => {
+  const app = <StrictMode>{page}</StrictMode>;
+  if (rootElement.hasChildNodes()) {
+    hydrateRoot(rootElement, app);
+  } else {
+    createRoot(rootElement).render(app);
+  }
+};
 
-if (rootElement.hasChildNodes()) {
-  hydrateRoot(rootElement, app);
+if (note) {
+  void import("../../app/field-notes/article").then(({ default: FieldNote }) => {
+    render(<FieldNote note={note} />);
+  });
 } else {
-  createRoot(rootElement).render(app);
+  render(caseId && getProject("zh", caseId)
+    ? <CaseDetail caseId={caseId} locale="zh" />
+    : <Home initialLocale={path === "/en" ? "en" : "zh"} />);
 }

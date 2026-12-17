@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { noteForProject, notePath } from "./field-notes/catalog";
 import type { Locale } from "./site-copy";
 
 const symbols = {
@@ -155,6 +156,7 @@ export function SelectedWork({ locale }: { locale: Locale }) {
   }, [showProject]);
 
   const detail = active[locale];
+  const note = noteForProject(active.id);
   const labels = zh
     ? ["业务问题", "我的实现", "交付与验证"]
     : ["The problem", "My approach", "Delivery and testing"];
@@ -222,6 +224,11 @@ export function SelectedWork({ locale }: { locale: Locale }) {
             ))}
           </dl>
           <p>{active.stack}</p>
+          {note && (
+            <a href={notePath(note)} hrefLang="zh-CN" className="text-action">
+              {zh ? "阅读 FDE 实战复盘" : "Read field notes in Chinese"}<Icon name="right" />
+            </a>
+          )}
           {active.source && (
             <a className="fy-action strong" href={active.source} target="_blank" rel="noopener noreferrer">
               {zh ? "查看 GitHub 源码" : "Source on GitHub"}

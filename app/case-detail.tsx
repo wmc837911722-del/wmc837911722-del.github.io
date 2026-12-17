@@ -1,4 +1,5 @@
 import { siteCopy, type Locale } from "./site-copy";
+import { noteForProject, notePath } from "./field-notes/catalog";
 import { getCaseNarrative } from "./case-narratives";
 import { contactPath } from "./contact-context";
 import "./case-narratives.css";
@@ -20,6 +21,7 @@ export default function CaseDetail({ caseId, locale = "zh" }: CaseDetailProps) {
   const project = getProject(locale, caseId);
   const structuredData = caseStructuredData(locale, caseId);
   const narrative = getCaseNarrative(locale, caseId);
+  const note = noteForProject(caseId);
 
   if (!project || !structuredData) return null;
 
@@ -89,6 +91,11 @@ export default function CaseDetail({ caseId, locale = "zh" }: CaseDetailProps) {
             <span className="system-case-purpose">{project.purpose}</span>
             <h1 id="case-detail-title">{project.title}</h1>
             <p className="case-detail-summary">{project.summary}</p>
+            {note && (
+              <a className="note-case-link" href={notePath(note)} hrefLang="zh-CN">
+                {locale === "zh" ? "阅读 FDE 实战复盘" : "Read field notes in Chinese"}
+              </a>
+            )}
             <dl className="case-detail-meta">
               <div><dt>{labels.purpose}</dt><dd>{project.purpose}</dd></div>
               <div><dt>{locale === "zh" ? "年份" : "Year"}</dt><dd>{project.year}</dd></div>

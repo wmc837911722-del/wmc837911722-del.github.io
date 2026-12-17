@@ -150,6 +150,29 @@ try {
     }, renderPage(CaseDetail, { caseId: project.id, locale: "zh" }));
   }
 
+  const [{ default: FieldNote }, { notes, noteMetadata, notePath }] = await Promise.all([
+    server.ssrLoadModule("/app/field-notes/article.tsx"),
+    server.ssrLoadModule("/app/field-notes/catalog.ts"),
+  ]);
+  for (const note of notes) {
+    const meta = noteMetadata(note);
+    await writeRoute(template, {
+      ...meta,
+      output: notePath(note).slice(1) + "index.html",
+      lang: "zh-CN",
+      alternates: [
+        { lang: "zh-CN", href: meta.canonical },
+        { lang: "x-default", href: meta.canonical },
+      ],
+      ogType: "article",
+      ogLocale: "zh_CN",
+      siteName: "风雨 FDE",
+      imageAlt: siteCopy.zh.seo.title,
+      imageWidth: 1734,
+      imageHeight: 907,
+    }, renderPage(FieldNote, { note }));
+  }
+
   if (!template.includes(PRIMARY_SITE_URL)) {
     throw new Error("GitHub Pages template must identify the canonical host");
   }

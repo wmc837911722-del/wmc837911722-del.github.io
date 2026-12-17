@@ -3,7 +3,7 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://wmc837911722-del.github.io/</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://wmc837911722-del.github.io/" />
@@ -12,7 +12,7 @@
   </url>
   <url>
     <loc>https://wmc837911722-del.github.io/en/</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://wmc837911722-del.github.io/" />
@@ -27,13 +27,13 @@
   </url>
   <url>
     <loc>https://wmc837911722-del.github.io/cases/ecommerce-research-agent/</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://wmc837911722-del.github.io/cases/enterprise-rag-mcp-assistant/</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -60,5 +60,40 @@
     <lastmod>2026-09-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://wmc837911722-del.github.io/field-notes/pack-size/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://wmc837911722-del.github.io/field-notes/customer-handover/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://wmc837911722-del.github.io/field-notes/product-research/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://wmc837911722-del.github.io/field-notes/ticket-dispatch/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://wmc837911722-del.github.io/field-notes/live-schedule/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://wmc837911722-del.github.io/field-notes/factory-qa/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://wmc837911722-del.github.io/field-notes/verification-loop/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
   </url>
 </urlset>
