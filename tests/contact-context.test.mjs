@@ -115,6 +115,10 @@ test("homepage renders early selected work, direct guide links, and contact sour
     const dates = [...experience.replaceAll("<!-- -->", "").matchAll(/<span>([^<]+)<\/span>/g)]
       .map((match) => match[1]);
     assert.deepEqual(dates, [en ? "2025.08 – Present" : "2025.08 – 至今", "2024.09 – 2025.07"]);
+    const currentRole = experience.split("</li>")[0];
+    assert.ok(currentRole.includes("AGENTS.md"));
+    assert.ok(currentRole.includes(en ? "shared AI skills" : "项目级 Skill"));
+    assert.ok(currentRole.includes(en ? "engineering rules" : "项目宪法"));
     assert.match(html, /href="\/fengyu-fde\.pdf" download/);
     assert.match(html, /DeepSeek Bot/);
     assert.match(html, /Vibe Coding/);

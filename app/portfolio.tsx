@@ -95,7 +95,7 @@ const projects = [
       "把客户建档、跟进提醒、离职交接和 ERP 档案同步放在同一个流程里。",
       "销售离职时，客户档案能转给新同事，未完成的提醒和待办也需要有人接手。",
       "停用账号时，向具备接收资格的上级移交客户和未完成的跟进安排，保留历史记录。跨系统建档超时时暂停重发，按预留编码核对远端档案。",
-      "为 Excel 导入设计了 5,000 条模拟门店数据的集成测试。同一批次按相同选项重复确认时，系统返回原回执。",
+      "为 Excel 导入设计了 5,000 条模拟门店数据的集成测试。同一批次按相同选项重复确认时，系统返回原回执。与产品经理在同一仓库维护需求、原型和验收用例，让开发和测试按同一版本核对看板如何区分零回款、数据不全和无权查看。",
     ],
     en: [
       "Customer CRM",
@@ -103,7 +103,7 @@ const projects = [
       "Customer onboarding, follow-ups, account handovers and ERP sync.",
       "When a salesperson leaves, open reminders and ERP tasks need a new owner along with the customer account.",
       "On deactivation an eligible manager receives the accounts and open follow-ups. History stays intact. After an ERP timeout, new attempts are paused while the reserved customer code is checked.",
-      "Designed an Excel import test with 5,000 simulated stores. A repeat confirmation of the same batch with identical options returns its original receipt.",
+      "Designed an Excel import test with 5,000 simulated stores. A repeat confirmation of the same batch with identical options returns its original receipt. I worked with product to version requirements, prototypes and acceptance cases together so developers and QA could distinguish zero collections from missing or restricted data.",
     ],
   },
   {
@@ -245,9 +245,9 @@ const timeline = [
   [
     "2025.08",
     "Vibe Coding 工程师",
-    "独立开发并上线供应链、CRM 和台球赛事系统，负责业务梳理、前后端实现、接口联调和验收测试。",
+    "独立开发并上线供应链、CRM 和台球赛事系统，负责需求梳理、系统联调和验收。将项目级 Skill 纳入 CRM 仓库，通过 AGENTS.md 引用前后端项目宪法，统一多人协作时对代码分层和权限校验的审查标准。",
     "Vibe Coding Engineer",
-    "Independently delivered a supply chain system, a CRM and a billiards platform, from workflow design through integration and acceptance testing.",
+    "Independently shipped a supply chain system, a CRM and a billiards platform. I versioned shared AI skills in the CRM repository and linked frontend and backend engineering rules from AGENTS.md so reviewers could apply the same checks for service boundaries and authorization.",
   ],
   [
     "2024.09 – 2025.07",
