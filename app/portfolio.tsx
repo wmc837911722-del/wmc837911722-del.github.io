@@ -236,18 +236,18 @@ export function SelectedWork({ locale }: { locale: Locale }) {
 
 const timeline = [
   [
-    "2026.07",
+    "2025.08",
     "Vibe Coding 工程师",
     "独立开发并上线供应链、CRM 和台球赛事系统，负责业务梳理、前后端实现、接口联调和验收测试。",
     "Vibe Coding Engineer",
     "Independently delivered a supply chain system, a CRM and a billiards platform, from workflow design through integration and acceptance testing.",
   ],
   [
-    "2025.05 – 2026.07",
+    "2024.09 – 2025.07",
     "Java 全栈 & AI 应用开发工程师",
-    "开发企业 RAG 助手和采购文件审查工具。独立开发室内设计出图平台，统一接入 30 多个模型及服务商。",
+    "参与短剧与漫剧创作平台开发，接入图像和视频生成模型，处理异步任务并将生成素材关联到作品。",
     "Java Full-Stack & AI Application Engineer",
-    "Built enterprise retrieval and procurement review tools. Independently built an interior rendering platform with a common interface for over 30 AI models and providers.",
+    "Worked on a platform for short dramas and motion comics. I integrated image and video models, processed jobs asynchronously and linked generated assets to projects.",
   ],
 ];
 export function Experience({ locale }: { locale: Locale }) {
@@ -255,7 +255,7 @@ export function Experience({ locale }: { locale: Locale }) {
   return (
     <section className="experience wrap" id="experience">
       <div>
-        <h2>{zh ? "核心工作经历" : "Selected experience"}</h2>
+        <h2>{zh ? "工作经历" : "Experience"}</h2>
         <a className="text-action" href="/fengyu-fde.pdf" download>
           {zh ? "下载简历" : "Download CV (中文)"}
           <Icon name="download" />

@@ -111,9 +111,10 @@ test("homepage renders early selected work, native compact guide, and contact so
     assert.deepEqual(roles, en
       ? ["Vibe Coding Engineer", "Java Full-Stack &amp; AI Application Engineer"]
       : ["Vibe Coding 工程师", "Java 全栈 &amp; AI 应用开发工程师"]);
-    assert.match(experience, /2026\.07.*(?:至今|Present)/);
-    assert.ok(experience.includes("2025.05 – 2026.07"));
-    assert.doesNotMatch(experience, /2024\.09|2025\.04/);
+    assert.ok(experience.includes(en ? "<h2>Experience</h2>" : "<h2>工作经历</h2>"));
+    const dates = [...experience.replaceAll("<!-- -->", "").matchAll(/<span>([^<]+)<\/span>/g)]
+      .map((match) => match[1]);
+    assert.deepEqual(dates, [en ? "2025.08 – Present" : "2025.08 – 至今", "2024.09 – 2025.07"]);
     assert.match(html, /href="\/fengyu-fde\.pdf" download/);
     assert.match(html, /DeepSeek Bot/);
     assert.match(html, /Vibe Coding/);
