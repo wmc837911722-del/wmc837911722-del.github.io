@@ -110,6 +110,7 @@ test("homepage renders early selected work, native compact guide, and contact so
     assert.match(html, /Vibe Coding/);
     assert.equal((html.match(/企业内网已上线|Live on intranet/g) ?? []).length, 2);
     for (const art of ["bot", "scm", "crm", "arena"]) {
+      assert.ok(html.includes(`id="project-${art}"`));
       assert.ok(html.includes(`/art/${art}.svg`));
       const svg = await readFile(new URL(`../dist-github-pages/art/${art}.svg`, import.meta.url), "utf8");
       assert.doesNotMatch(svg, /<script|<foreignObject/i);

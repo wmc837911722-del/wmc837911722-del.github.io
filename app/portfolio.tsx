@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Locale } from "./site-copy";
 
 const symbols = {
@@ -90,16 +90,16 @@ const projects = [
       "独立开发 · 企业内网已上线",
       "把客户建档、跟进提醒、离职交接和 ERP 档案同步放在同一个流程里。",
       "销售离职时，客户档案能转给新同事，未完成的提醒和待办也需要有人接手。",
-      "停用账号时一并移交客户、跟进提醒和 ERP 待办，保留历史跟进记录。跨系统建档超时时，先查原请求结果再重试。",
-      "用 5,000 条门店数据测试 Excel 导入。重复确认同一批次时，系统返回原回执，客户记录只写入一次。",
+      "停用账号时，向具备接收资格的上级移交客户和未完成的跟进安排，保留历史记录。跨系统建档超时时暂停重发，按预留编码核对远端档案。",
+      "为 Excel 导入设计了 5,000 条模拟门店数据的集成测试。同一批次按相同选项重复确认时，系统返回原回执。",
     ],
     en: [
       "Customer CRM",
       "Solo build · Live on intranet",
       "Customer onboarding, follow-ups, account handovers and ERP sync.",
       "When a salesperson leaves, open reminders and ERP tasks need a new owner along with the customer account.",
-      "Account deactivation transfers customers and open tasks together, retaining contact history. On ERP timeouts the system checks the prior request first.",
-      "Tested Excel imports with 5,000 store records. Confirming a batch twice returns the same receipt without creating duplicate entries.",
+      "On deactivation an eligible manager receives the accounts and open follow-ups. History stays intact. After an ERP timeout, new attempts are paused while the reserved customer code is checked.",
+      "Designed an Excel import test with 5,000 simulated stores. A repeat confirmation of the same batch with identical options returns its original receipt.",
     ],
   },
   {
@@ -111,7 +111,7 @@ const projects = [
       "从报名、分轮对阵到积分结算，让选手在小程序里及时看到赛程变动。",
       "现场临时换桌或调整对手时，选手手机里的旧赛程可能比新通知更晚返回。",
       "后台发出即时消息后，小程序拉取最新赛程，按版本过滤旧响应。断线重连时，主动补拉最新安排。",
-      "编写 18 个预发验收场景，覆盖两人同时修改赛程、断线重连、漏收通知和跨门店访问等情况。",
+      "设计预发验收场景，覆盖两人同时修改赛程、断线重连、漏收通知和跨门店访问等情况。",
     ],
     en: [
       "Billiards events",
@@ -119,7 +119,7 @@ const projects = [
       "Registration, round pairings and live schedule changes in a mini app.",
       "A change of table or opponent can cause stale schedule responses to arrive after newer ones.",
       "The mini app fetches a new schedule on each message, ignores stale versions and refetches after reconnecting.",
-      "Wrote 18 pre-release acceptance scenarios covering concurrent edits, reconnection, lost notifications and cross-venue access.",
+      "Designed pre-release acceptance scenarios covering concurrent edits, reconnection, lost notifications and cross-venue access.",
     ],
   },
 ];
@@ -128,6 +128,29 @@ export function SelectedWork({ locale }: { locale: Locale }) {
   const zh = locale === "zh";
   const dialog = useRef<HTMLDialogElement>(null);
   const [active, setActive] = useState(projects[0]);
+  const showProject = useCallback((project: (typeof projects)[number]) => {
+    setActive(project);
+    const modal = dialog.current;
+    if (!modal) return;
+    modal.setAttribute("closedby", "any");
+    if (!modal.open) modal.showModal();
+    modal.scrollTo(0, 0);
+  }, []);
+
+  useEffect(() => {
+    function syncProject() {
+      const match = projects.find((item) => window.location.hash === "#project-" + item.id);
+      if (match) showProject(match);
+      else dialog.current?.close();
+    }
+    const frame = requestAnimationFrame(syncProject);
+    window.addEventListener("hashchange", syncProject);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", syncProject);
+    };
+  }, [showProject]);
+
   const detail = active[locale];
   const labels = zh
     ? ["业务问题", "我的实现", "交付与验证"]
@@ -145,7 +168,7 @@ export function SelectedWork({ locale }: { locale: Locale }) {
         {projects.map((project) => {
           const [name, status, intro] = project[locale];
           return (
-            <article className="featured-work-card" key={project.id}>
+            <article id={"project-" + project.id} className="featured-work-card" key={project.id}>
               <div className="folio-art">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img width="760" height="400" alt="" src={"/art/" + project.id + ".svg"} />
@@ -154,12 +177,7 @@ export function SelectedWork({ locale }: { locale: Locale }) {
                 <button
                   type="button"
                   aria-haspopup="dialog"
-                  onClick={() => {
-                    setActive(project);
-                    dialog.current?.setAttribute("closedby", "any");
-                    dialog.current?.showModal();
-                    dialog.current?.scrollTo(0, 0);
-                  }}
+                  onClick={() => showProject(project)}
                 >
                   {name}
                   <Icon name="arrow" />
@@ -171,7 +189,16 @@ export function SelectedWork({ locale }: { locale: Locale }) {
           );
         })}
       </div>
-      <dialog ref={dialog} className="project-dialog" aria-labelledby="focus-title">
+      <dialog
+        ref={dialog}
+        className="project-dialog"
+        aria-labelledby="focus-title"
+        onClose={() => {
+          if (!dialog.current?.open && window.location.hash === "#project-" + active.id) {
+            window.history.replaceState(window.history.state, "", "#featured-work");
+          }
+        }}
+      >
         <div className="detail-sheet">
           <button
             type="button"
