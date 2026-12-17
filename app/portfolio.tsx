@@ -3,6 +3,9 @@ import type { Locale } from "./site-copy";
 
 const symbols = {
   arrow: "M5 19 19 5M5 5h14v14",
+  right: "M4 12h16m-7-7 7 7-7 7",
+  unfold: "M6 8l6-5 6 5M6 16l6 5 6-5",
+  fold: "M6 4l6 5 6-5M6 20l6-5 6 5",
   down: "M12 3v17m-7-7 7 7 7-7",
   download: "M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4",
   pin: "M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z",

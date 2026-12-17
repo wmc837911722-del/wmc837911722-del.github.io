@@ -185,16 +185,11 @@ export const siteCopy = {
       kicker: "AI APPLICATIONS / PLATFORM ENGINEERING",
       title: ["真实项目不只看界面，", "更要看它如何落地。"],
       intro:
-        "每个案例都说明它解决什么问题、系统如何运行、关键工程难点在哪里，以及我在项目中的角色。可直接选择案例，也可用左右按钮切换，找到与你最接近的场景。",
-      previous: "上一个案例",
-      next: "下一个案例",
-      selectorLabel: "快速选择案例",
-      keyboardHint: "聚焦案例后，可使用左右方向键切换；Home 和 End 跳到首尾案例。",
-      imageLabel: "PROJECT MATERIAL / 项目资料",
+        "每个案例都说明它解决什么问题、系统如何运行、关键工程难点在哪里，以及我在项目中的角色。展开项目可查看技术栈与具体工作。",
       roleLabel: "DELIVERY SCOPE / 交付范围",
       discuss: "聊聊我的类似需求",
       disclosure:
-        "以下案例覆盖独立交付与团队协作，展示业务目标、系统链路、关键工程与本人交付范围。为保护合作方，客户敏感资料、团队成员信息及未经核验的结果不予公开。",
+        "为保护客户隐私，案例省略了客户资料和内部业务数据。",
       projects: [
         {
           id: "interior-design-ai-platform",
@@ -208,9 +203,10 @@ export const siteCopy = {
           imageHeight: 900,
           imageNote: "公开「灵感广场」页面实机截图（品牌信息已匿名化） · 截取于 2026-08-18",
           title: "室内设计 AI 出图与工作流平台",
+          overview: "设计师导入参考图，生成不同风格的效果图，在画布中继续编辑。",
+          contribution: "独立开发设计工作台、运营后台和 Java 服务。接入 30 多个模型及服务商，统一处理任务提交、进度查询和结果回写。",
           summary:
             "面向室内设计师，将参考图导入、风格化出图、AI 生图/生视频、图像编辑、素材管理与 Agent 工作流放进统一 SaaS 产品。",
-          flow: ["BRIEF", "PROVIDER", "QUEUE", "DELIVER"],
           facts: [
             {
               id: "flow",
@@ -253,9 +249,10 @@ export const siteCopy = {
           imageHeight: 900,
           imageNote: "基于案例说明生成的概念视觉 · 非真实产品截图",
           title: "电商选品与内容自动化 Agent",
+          overview: "从多平台的用户讨论中提炼选品机会，生成可追溯到原帖的报告。",
+          contribution: "独立实现关键词扩展、跨平台采集和机会评分。报告保留原帖标题、用户评论和来源，方便运营核实判断依据。",
           summary:
             "从多平台用户讨论与长尾关键词中识别选品机会、用户痛点和内容方向，输出保留来源证据的 HTML/JSON 结构化报告。",
-          flow: ["EXPAND", "COLLECT", "SCORE", "REPORT"],
           facts: [
             {
               id: "flow",
@@ -292,9 +289,10 @@ export const siteCopy = {
           imageHeight: 900,
           imageNote: "基于案例说明生成的概念视觉 · 非真实产品截图",
           title: "复能助手：企业级 RAG + MCP Agent",
+          overview: "生产人员在同一个对话框里查设备手册、订单进度和仓库库存。",
+          contribution: "参与文档检索和业务数据查询开发。用 Milvus 检索手册，通过 MCP 查询 ERP 与 WMS，在流式回答中展示原文依据。",
           summary:
             "将企业文档、ERP 订单、WMS 库存与报表数据接入统一问答链路，支持业务查询、知识溯源和分析报告生成。",
-          flow: ["DOCS", "RETRIEVE", "TOOL", "ANSWER"],
           facts: [
             {
               id: "flow",
@@ -331,9 +329,10 @@ export const siteCopy = {
           imageHeight: 502,
           imageNote: "已授权项目宣传图",
           title: "大白 AI 心理健康平台",
+          overview: "用户从在线测评进入咨询，服务人员可以跟踪风险提醒和订单状态。",
+          contribution: "主导测评、咨询与交易流程的开发，协调会话状态和支付回调的处理，避免超时和重复回调造成订单状态不一致。",
           summary:
             "把咨询、测评、风险预警与交易串成一套可持续服务闭环，让用户体验与运营状态在同一系统中推进。",
-          flow: ["ASSESS", "CHAT", "SERVICE", "DELIVER"],
           facts: [
             {
               id: "flow",
@@ -370,9 +369,10 @@ export const siteCopy = {
           imageHeight: 912,
           imageNote: "已授权项目界面截图",
           title: "工业合规知识平台",
+          overview: "一线人员在内网检索合规条款，从回答直接回到原始文件。",
+          contribution: "主导内网检索与模型部署。将文档解析、向量化和检索分开处理，让中断的索引任务可以恢复。",
           summary:
             "让分散且敏感的合规资料在内网中可搜索、可追溯、可更新，为一线判断提供有来源的答案。",
-          flow: ["DOCS", "PARSE", "INDEX", "ANSWER"],
           facts: [
             {
               id: "flow",
@@ -409,9 +409,10 @@ export const siteCopy = {
           imageHeight: 903,
           imageNote: "已授权项目界面截图",
           title: "智能 SRE 运维助手",
+          overview: "运维人员把故障指标、日志和集群事件放在一起核对，追查异常原因。",
+          contribution: "主导故障排查流程设计。限制工具可查询的集群、命名空间和时间范围，逐步记录调查依据，支持人工中止。",
           summary:
             "把指标、日志与集群事件串成可追踪的调查链路，帮助运维团队更快聚焦线索，同时保留人工判断与工具边界。",
-          flow: ["OBSERVE", "REASON", "ACT", "REPORT"],
           facts: [
             {
               id: "flow",
@@ -448,9 +449,10 @@ export const siteCopy = {
           imageHeight: 900,
           imageNote: "本站调度链路示意图 · 非实机截图",
           title: "生成式内容调度平台",
+          overview: "运营人员批量导入表格，跟踪生成进度，重试失败任务并导出结果。",
+          contribution: "主导任务调度与模型接入，统一校验模板变量，按优先级排队，通过 WebSocket 向工作台推送执行进度。",
           summary:
             "把分散的批量生成任务集中到统一工作台，统一输入、模型、队列与进度，降低规模化生产的操作复杂度。",
-          flow: ["IMPORT", "QUEUE", "MODEL", "EXPORT"],
           facts: [
             {
               id: "flow",
@@ -732,16 +734,11 @@ export const siteCopy = {
       kicker: "AI APPLICATIONS / PLATFORM ENGINEERING",
       title: ["Real projects are more than screens.", "See how they reach production."],
       intro:
-        "Each case explains the problem it solves, how the system works, where the engineering gets hard, and my role in delivery. Choose a case directly or use the arrows to find the scenario closest to yours.",
-      previous: "Previous case",
-      next: "Next case",
-      selectorLabel: "Choose a case study",
-      keyboardHint: "Focus the case and use Left or Right Arrow to switch; Home and End jump to the first or last case.",
-      imageLabel: "PROJECT MATERIAL",
+        "Each case explains the problem it solves, how the system works, where the engineering gets hard, and my role in delivery. Expand a project to see my work and the tools used.",
       roleLabel: "DELIVERY SCOPE",
       discuss: "Discuss a similar need",
       disclosure:
-        "These case studies cover independent delivery and team collaboration, showing business goals, system flows, engineering decisions and Fengyu's delivery scope. Client-sensitive material, team details and unverified outcomes remain confidential.",
+        "Client details and internal business data are omitted for privacy.",
       projects: [
         {
           id: "interior-design-ai-platform",
@@ -755,9 +752,10 @@ export const siteCopy = {
           imageHeight: 900,
           imageNote: "Live screenshot of a public inspiration gallery (brand details anonymized) · captured 2026-08-18",
           title: "Interior Design AI Rendering & Workflow Platform",
+          overview: "Designers turn reference images into new interiors and refine them on the canvas.",
+          contribution: "I built the design workspace, admin console and Java services. I integrated over 30 models and providers behind one interface for submitting jobs, tracking progress and saving results.",
           summary:
             "Bring reference import, style-controlled generation, AI image and video creation, image editing, asset management and Agent workflows into one SaaS product for interior designers.",
-          flow: ["BRIEF", "PROVIDER", "QUEUE", "DELIVER"],
           facts: [
             {
               id: "flow",
@@ -800,9 +798,10 @@ export const siteCopy = {
           imageHeight: 900,
           imageNote: "Concept visual based on the documented case description · not a real product screenshot",
           title: "E-commerce Research & Content Agent",
+          overview: "Research reports link product opportunities back to the original customer discussions.",
+          contribution: "I built keyword expansion, cross-platform collection and opportunity scoring. The reports preserve original titles, comments and sources so the team can check each finding.",
           summary:
             "Identify product opportunities, user pain points and content directions from multi-platform discussions and long-tail keywords, then deliver traceable HTML and JSON reports.",
-          flow: ["EXPAND", "COLLECT", "SCORE", "REPORT"],
           facts: [
             {
               id: "flow",
@@ -839,9 +838,10 @@ export const siteCopy = {
           imageHeight: 900,
           imageNote: "Concept visual based on the documented case description · not a real product screenshot",
           title: "复能助手 — Enterprise RAG + MCP Assistant",
+          overview: "Production teams look up manuals, order status and inventory in one conversation.",
+          contribution: "I worked on document retrieval and business queries. Milvus retrieves manuals, MCP tools query ERP and WMS data, and the interface streams answers with sources.",
           summary:
             "Connect enterprise documents, ERP orders, WMS inventory and reporting data in one answer flow for business queries, source-traceable answers and analytical reports.",
-          flow: ["DOCS", "RETRIEVE", "TOOL", "ANSWER"],
           facts: [
             {
               id: "flow",
@@ -878,9 +878,10 @@ export const siteCopy = {
           imageHeight: 502,
           imageNote: "Authorized project promotional visual",
           title: "Dabai AI Mental Health Platform",
+          overview: "Assessments lead into consultations, with risk alerts and order tracking for staff.",
+          contribution: "I led development across assessment, consultation and payment flows, including how order state is handled when payment callbacks arrive late or more than once.",
           summary:
             "Connect consultation, assessment, risk alerts and transactions in one service loop, keeping the user experience and operational state in the same system.",
-          flow: ["ASSESS", "CHAT", "SERVICE", "DELIVER"],
           facts: [
             {
               id: "flow",
@@ -917,9 +918,10 @@ export const siteCopy = {
           imageHeight: 912,
           imageNote: "Authorized project interface capture",
           title: "Industrial Compliance Knowledge Platform",
+          overview: "Staff search private compliance documents and trace answers to the original clauses.",
+          contribution: "I led the design of on-premise search and model deployment. Separating parsing, embedding and retrieval lets the team recover interrupted indexing jobs.",
           summary:
             "Make fragmented, sensitive compliance material searchable, traceable and maintainable inside the private environment, with source-backed answers for frontline decisions.",
-          flow: ["DOCS", "PARSE", "INDEX", "ANSWER"],
           facts: [
             {
               id: "flow",
@@ -956,9 +958,10 @@ export const siteCopy = {
           imageHeight: 903,
           imageNote: "Authorized project interface capture",
           title: "Intelligent SRE Operations Assistant",
+          overview: "Engineers investigate incidents using metrics, logs and cluster events together.",
+          contribution: "I led the investigation workflow, limiting tools to a defined cluster, namespace and time range. Engineers can inspect the evidence and stop an investigation at any step.",
           summary:
             "Turn metrics, logs and cluster events into a traceable investigation flow that narrows the search faster while preserving human judgment and tool boundaries.",
-          flow: ["OBSERVE", "REASON", "ACT", "REPORT"],
           facts: [
             {
               id: "flow",
@@ -995,9 +998,10 @@ export const siteCopy = {
           imageHeight: 900,
           imageNote: "On-site orchestration schematic · not a production screenshot",
           title: "Generative Content Orchestration Platform",
+          overview: "Teams import a spreadsheet, track generation jobs, retry failures and export results.",
+          contribution: "I led job scheduling and model integration, with template validation, priority queues and live progress updates over WebSocket.",
           summary:
             "Bring fragmented batch-generation work into one workspace, standardizing inputs, model access, queues and progress while reducing operational complexity at scale.",
-          flow: ["IMPORT", "QUEUE", "MODEL", "EXPORT"],
           facts: [
             {
               id: "flow",

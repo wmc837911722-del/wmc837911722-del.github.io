@@ -149,17 +149,7 @@ test("FDE learning guide exposes two accurate, safe and responsive external acti
 test("all seven cases are complete on-site with explicit, safe actions", () => {
   assert.match(page, /<a href="#case-study">\{copy\.header\.caseStudy\}<\/a>/);
   assert.match(page, /id="case-study"/);
-  assert.match(page, /className="[^"]*\bcase-carousel\b[^"]*"/);
-  assert.match(page, /id="case-carousel-track"/);
-  assert.match(page, /copy\.caseStudy\.projects\.map\(\(project(?:,\s*index)?\) =>/);
-  assert.match(page, /data-case-id=\{project\.id\}/);
-  assert.match(page, /className="case-index-button"/);
-  assert.match(page, /aria-pressed=\{index === activeCaseIndex\}/);
-  assert.match(page, /className="system-case-role"/);
-  assert.match(
-    page,
-    /className="system-case-cta"\s+href=\{contactPath\(locale, \{ kind: "case", id: project\.id \}\)\}/,
-  );
+  assert.match(page, /onClick=\{\(event\) => selectContact\(event, \{ kind: "case", id: project\.id \}\)\}/);
   for (const title of [
     "室内设计 AI 出图与工作流平台",
     "电商选品与内容自动化 Agent",
@@ -186,21 +176,6 @@ test("all seven cases are complete on-site with explicit, safe actions", () => {
   assert.doesNotMatch(copy, /风雨确认参与|Participation confirmed by Fengyu/i);
   assert.doesNotMatch(copy, /具体职责(?:边界)?、(?:参与)?周期与量化结果(?:尚)?未公开/);
   assert.doesNotMatch(copy, /scope, duration and measured outcomes are not publicly disclosed/i);
-});
-
-test("lead case carousel is responsive and prevents fixed-width overflow", () => {
-  assert.match(css, /\.case-carousel\s*\{[^}]*min-width:\s*0/s);
-  assert.match(css, /\.case-carousel-viewport\s*\{[^}]*overflow:\s*hidden/s);
-  assert.match(css, /\.case-carousel-track\s*\{[^}]*min-width:\s*0/s);
-  assert.match(css, /\.system-case\s*\{[^}]*min-width:\s*0/s);
-  assert.match(
-    css,
-    /@media\s*\(max-width:\s*\d+px\)[\s\S]*?\.system-case\s*\{[^}]*grid-template-columns:\s*1fr/s,
-  );
-  assert.doesNotMatch(
-    css,
-    /\.(?:case-carousel|case-carousel-viewport|case-carousel-track|system-case|system-case-visual|system-case-content)[^{]*\{[^}]*width:\s*100vw/s,
-  );
 });
 
 test("language and theme controls are accessible buttons with 44px targets", () => {

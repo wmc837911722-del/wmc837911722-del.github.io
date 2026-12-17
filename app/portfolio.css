@@ -97,19 +97,180 @@ html:has(dialog[open]) {overflow:hidden}
 .experience li h3{font-size:20px;font-weight:650}
 .experience li span{color:var(--copy);font-size:14px;font-variant-numeric:tabular-nums}
 .experience li p{margin-top:10px;max-width:43em}
-.portfolio .case-carousel{margin-top:30px;border-radius:14px}
-.case-carousel .case-index-button{min-width:0;color:var(--copy)}
-.case-carousel .case-index-button:not([data-active="true"]):hover{background:var(--wash);color:var(--accent)}
-.case-carousel .case-index-button[data-active="true"]{color:white;background:var(--button)}
-.case-carousel .case-index-button:not([data-active="true"]) span{color:var(--accent)}
-.case-carousel .system-case-content{padding:clamp(24px,2.3vw,38px)}
-.case-carousel .system-case-content h3{font-size:clamp(25px,2.2vw,35px);line-height:1.32;letter-spacing:-.01em;margin-top:16px}
-.case-carousel :is(.system-case-summary,.system-case-facts dd,.system-case-role p,.system-case-tags li,.system-case-role>span),.portfolio :is(.case-disclosure,.partner-intro,.service-main p,.service-card ul,.steps p,.fde-learning-audience span,.fde-learning-path p,.fde-learning-proof p,.fde-learning-proof small){color:var(--copy)}
-.case-carousel .system-case-role,.case-carousel .system-case-purpose{background:var(--wash);color:var(--fg)}
-.case-carousel .system-case-actions a{font-size:14px;gap:6px;letter-spacing:0}
-.case-carousel .system-case-content h3,.case-carousel .system-case-facts dt,.case-carousel .system-case-role>span{overflow-wrap:anywhere}
-.case-carousel .case-carousel-index{grid-template-columns:repeat(7,minmax(0,1fr))}
-.portfolio .case-disclosure{margin-top:18px}
+.portfolio :is(.partner-intro,.service-main p,.service-card ul,.steps p,.fde-learning-audience span,.fde-learning-path p,.fde-learning-proof p,.fde-learning-proof small){color:var(--copy)}
+
+.archive-heading,
+.archive-heading button,
+.archive-actions,
+.archive-actions a {
+  display: flex;
+  align-items: center;
+}
+.archive-heading {
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.archive-heading button,
+.archive-actions a {
+  gap: 7px;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 550;
+}
+.archive-heading button {
+  color: var(--copy);
+  flex: none;
+}
+.archive-heading button:hover,
+.archive-entry[open] summary strong,
+.archive-actions a:first-child {
+  color: var(--accent);
+}
+.project-archive {
+  --date-column: clamp(160px, 16vw, 210px);
+  --row-gap: clamp(18px, 2.2vw, 36px);
+  border-top: 1px solid var(--stroke);
+}
+.archive-entry {
+  border-bottom: 1px solid var(--rule);
+  overflow-wrap: anywhere;
+}
+.archive-entry summary {
+  display: grid;
+  grid-template-columns: var(--date-column) minmax(0, 1fr) auto 24px;
+  grid-template-areas: "date title role sign" ". text text sign";
+  align-items: baseline;
+  gap: 5px var(--row-gap);
+  padding: 21px 0;
+  list-style: none;
+}
+.archive-entry summary::-webkit-details-marker {display: none}
+.archive-entry summary strong {
+  grid-area: title;
+  font-size: clamp(18px, 1.44vw, 21px);
+  font-weight: 650;
+  line-height: 1.45;
+  text-wrap: balance;
+  transition: color .18s;
+}
+.archive-overview {
+  grid-area: text;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--copy);
+  text-wrap: pretty;
+}
+.archive-meta {display: contents}
+.archive-note {
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--copy);
+}
+.archive-year,
+.archive-role {
+  font-size: 14px;
+  color: var(--copy);
+}
+.archive-year {
+  grid-area: date;
+  font-variant-numeric: tabular-nums;
+}
+.archive-role {
+  grid-area: role;
+  justify-self: end;
+}
+.archive-sign {
+  grid-area: sign;
+  align-self: center;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+}
+.archive-sign::before,
+.archive-sign::after {
+  content: "";
+  grid-area: 1 / 1;
+  width: 16px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.archive-sign::after {
+  transform: rotate(90deg);
+  transition: transform .24s cubic-bezier(.2,.8,.2,1);
+}
+.archive-entry[open] .archive-sign::after {transform: rotate(0deg)}
+.archive-body {
+  padding: 0 42px 18px calc(var(--date-column) + var(--row-gap));
+  font-size: 15px;
+  line-height: 1.75;
+}
+.archive-body dl {
+  display: grid;
+  gap: 9px;
+  max-width: 52em;
+}
+.archive-body dl div {
+  display: grid;
+  grid-template-columns: 5.6em minmax(0, 1fr);
+}
+.archive-body dt {font-weight: 600}
+.archive-body dd {color: var(--copy);text-wrap: pretty}
+.archive-body dl div:last-child dd {text-wrap: balance}
+.archive-actions {
+  margin-top: 11px;
+  gap: 0 30px;
+  flex-wrap: wrap;
+}
+.archive-actions a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+@media (hover:hover) {
+  .archive-entry summary:hover strong {color: var(--accent)}
+}
+@media (scripting:none) {
+  .archive-heading button {display: none}
+}
+@media (max-width: 940px) {
+  .archive-entry summary {
+    grid-template-columns: minmax(0, 1fr) auto 24px;
+    grid-template-areas: "date role sign" "title title sign" "text text sign";
+    column-gap: 16px;
+    padding: 18px 0;
+  }
+  .archive-body {padding: 0 40px 15px 0}
+}
+@media (max-width: 600px) {
+  .archive-heading {margin-bottom: 13px}
+  .archive-heading button,
+  .archive-actions a,
+  .archive-overview,
+  .archive-body {font-size: 14px}
+  .archive-entry summary {
+    grid-template-columns: minmax(0, 1fr) 20px;
+    grid-template-areas: "meta sign" "title title" "text text";
+    gap: 6px 10px;
+  }
+  .archive-meta {
+    grid-area: meta;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 14px;
+  }
+  .archive-sign {width: 20px}
+  .archive-year, .archive-role {font-size: 13px}
+  .archive-role {justify-self: start}
+  .archive-body {padding-right: 0}
+  .archive-body dl div {grid-template-columns: 1fr;gap: 2px}
+  .archive-actions {column-gap: 20px}
+  html[lang="en"] .archive-heading h2 {font-size: clamp(19px, 5.5vw, 26px)}
+}
+
 .portfolio .about {min-height:0;display:block;position:relative;overflow:visible}
 .portfolio .about-copy {max-width:none;margin:0;padding:0;width:100%;align-items:start}
 .portfolio .about-copy>p:last-child{margin:0;color:var(--copy);font-size:16px;line-height:1.9;max-width:43em}
@@ -158,7 +319,6 @@ html:has(dialog[open]) {overflow:hidden}
   .fy-bar nav{gap:21px}
   .fy-bar .header-controls{gap:0}
   .nav-contact{margin-left:7px}
-  .case-carousel .case-carousel-index{grid-template-columns:repeat(4,minmax(0,1fr))}
   .intro-view{min-height:450px}
   .view-art{width:72vw;background-position:right 68%}
   .introduction>p{max-width:84%}
@@ -207,9 +367,7 @@ html:has(dialog[open]) {overflow:hidden}
   .folio-title a{font-size:14px}
   .folio-grid small{padding-top:8px}
   .folio-grid button{padding-top:12px}
-  .folio-grid p,.case-carousel .system-case-summary{font-size:14px}
-  .case-carousel .case-carousel-index{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .case-carousel .system-case-content{padding:20px}
+  .folio-grid p{font-size:14px}
   .portfolio .contact-email{grid-template-columns:minmax(0,1fr) auto}
   .contact-email-label{display:none}
   .portfolio footer{flex-wrap:wrap;gap:16px;line-height:1.7}
@@ -241,20 +399,6 @@ html:has(dialog[open]) {overflow:hidden}
 .fy-bar .menu-contact{display:none}
 .fy-bar .header-controls button{min-width:44px;min-height:44px}
 .portfolio summary{min-height:44px}
-.case-further {margin-top:18px;border-block:1px solid var(--rule);padding:6px 0}
-.case-further summary{display:flex;align-items:center;justify-content:space-between;color:var(--accent);font-weight:600;font-size:14px;list-style:none}
-.case-further summary::after{content:"+";font-size:20px}
-.case-further[open] summary::after{content:"−"}
-.case-further .system-case-facts{margin-top:8px}
-.case-further .system-case-tags{margin:12px 0}
-.case-carousel .system-case-media{padding:24px;background:#101b31}
-.case-carousel .system-case-media .system-case-image-frame{margin:18px 0;flex:0 1 auto;box-shadow:none;border:none;background:none}
-.case-carousel .system-case-flow {margin-top:auto}
-.case-carousel .system-case-actions{grid-template-columns:1fr 1fr}
-.case-carousel .case-index-button strong{font-size:13px}
-.case-carousel .system-case-detail-link,.case-carousel .system-case-cta{padding:0 0 6px;min-height:44px}
-.case-carousel .system-case-flow-item {font-size:10px;overflow-wrap:anywhere}
-.case-carousel .case-index-button {font-family:inherit;letter-spacing:0}
 .portfolio .contact-link{letter-spacing:0}
 @media (min-width:751px){
   .view-art{mask-image:linear-gradient(90deg,transparent 6%,#000 28%)}
@@ -267,13 +411,8 @@ html:has(dialog[open]) {overflow:hidden}
   html[lang="en"] .folio-title h2{font-size:clamp(18px,5.2vw,25px)}
   html[lang="en"] .folio-title a{font-size:13px;white-space:nowrap}
   html[lang="en"] .role-line span{border:none;padding:0}
-  .case-carousel .system-case-media{padding:15px}
-  .case-carousel .system-case-actions{grid-template-columns:1fr}
-  .case-carousel .system-case-flow-item{font-size:9px;letter-spacing:0}
 }
 
-.case-carousel-track{position:relative}
-.system-case[aria-hidden="true"]{position:absolute;inset:0 0 auto}
 .portfolio .service-card :is(li,.service-type){color:var(--copy)}
 .portfolio .service-card:is(:hover,:focus-visible) :is(.service-main>p,.service-number,li),
 .portfolio .service-card:is(:hover,:focus-visible) li::before{color:var(--interactive-fg)}

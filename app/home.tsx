@@ -1,6 +1,6 @@
 "use client";
 
-import { type KeyboardEvent, type MouseEvent, useEffect, useRef, useState } from "react";
+import { type MouseEvent, useEffect, useRef, useState } from "react";
 import { Mark, Icon, SelectedWork, Experience, EmailCopy } from "./portfolio";
 import { siteCopy, type Locale } from "./site-copy";
 import { contactBrief, contactPath, readContactContext, resolveContactContext, restoreInitialContactAnchor, type ContactContext } from "./contact-context";
@@ -15,7 +15,6 @@ import {
 } from "./seo";
 
 type Theme = "dark" | "light";
-type CaseDirection = "next" | "previous";
 type PartnerTile = {
   eyebrow: string;
   kind: string;
@@ -61,6 +60,95 @@ function PartnerRibbonTile({ tile }: { tile: PartnerTile }) {
   );
 }
 
+function ProjectArchive({
+  locale,
+  selectContact,
+}: {
+  locale: Locale;
+  selectContact: (event: MouseEvent<HTMLAnchorElement>, context: ContactContext) => void;
+}) {
+  const zh = locale === "zh";
+  const copy = siteCopy[locale];
+  const readCase = zh ? "查看完整案例" : "Full case in Chinese";
+  const archive = useRef<HTMLDivElement>(null);
+  const [allOpen, setAllOpen] = useState(false);
+
+  const toggleAll = () => {
+    archive.current?.querySelectorAll("details").forEach((entry) => {
+      entry.open = !allOpen;
+    });
+  };
+
+  const syncArchive = () => {
+    setAllOpen(!archive.current?.querySelector("details:not([open])"));
+    refreshScrollLayout();
+  };
+
+  return (
+    <section className="section case-study" id="case-study" aria-labelledby="case-study-title">
+      <div className="archive-heading">
+        <h2 id="case-study-title">{zh ? "往期项目" : "Project archive"}</h2>
+        <button type="button" aria-controls="project-archive" onClick={toggleAll}>
+          {allOpen ? (zh ? "全部收起" : "Collapse all") : (zh ? "全部展开" : "Expand all")}
+          <Icon name={allOpen ? "fold" : "unfold"} />
+        </button>
+      </div>
+      <div className="project-archive" id="project-archive" ref={archive}>
+        {copy.caseStudy.projects.map((project) => (
+          <details
+            className="archive-entry"
+            key={project.id}
+            data-case-id={project.id}
+            id={`case-${project.id}`}
+            onToggle={syncArchive}
+          >
+            <summary>
+              <span className="archive-meta">
+                <span className="archive-year">{project.year}</span>
+                <span className="archive-role">{project.role}</span>
+              </span>
+              <strong>{project.title}</strong>
+              <span className="archive-overview">{project.overview}</span>
+              <span className="archive-sign" aria-hidden="true" />
+            </summary>
+            <div className="archive-body">
+              <dl>
+                <div>
+                  <dt>{zh ? "我的工作" : "My work"}</dt>
+                  <dd>{project.contribution}</dd>
+                </div>
+                <div>
+                  <dt>{zh ? "技术栈" : "Stack"}</dt>
+                  <dd>{project.facts.find((fact) => fact.id === "stack")?.value}</dd>
+                </div>
+              </dl>
+              <div className="archive-actions">
+                <a
+                  href={casePath(project.id)}
+                  hrefLang="zh-CN"
+                  aria-label={`${readCase} · ${project.title}`}
+                >
+                  {readCase}<Icon name="arrow" />
+                </a>
+                <a
+                  className="system-case-cta"
+                  href={contactPath(locale, { kind: "case", id: project.id })}
+                  onClick={(event) => selectContact(event, { kind: "case", id: project.id })}
+                  aria-label={`${copy.caseStudy.discuss} · ${project.title}`}
+                >
+                  {copy.caseStudy.discuss}<Icon name="right" />
+                </a>
+              </div>
+            </div>
+          </details>
+        ))}
+      </div>
+      <p className="archive-note">{copy.caseStudy.disclosure}</p>
+    </section>
+  );
+}
+
+
 export type HomeProps = {
   initialLocale?: Locale;
 };
@@ -69,14 +157,9 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
   const pageRef = useRef<HTMLElement>(null);
   const copyResetRef = useRef<number | null>(null);
   const copyAttemptRef = useRef(0);
-  const caseTransitionRef = useRef<number | null>(null);
   const [locale, setLocale] = useState<Locale>(initialLocale);
   const [theme, setTheme] = useState<Theme>("dark");
   const [preferenceAnnouncement, setPreferenceAnnouncement] = useState("");
-  const [activeCaseIndex, setActiveCaseIndex] = useState(0);
-  const [previousCaseIndex, setPreviousCaseIndex] = useState<number | null>(null);
-  const [caseDirection, setCaseDirection] = useState<CaseDirection>("next");
-  const [caseAnnouncement, setCaseAnnouncement] = useState("");
   const [isPartnerMarqueePaused, setIsPartnerMarqueePaused] = useState(false);
   const [copyState, setCopyState] = useState<
     "idle" | "copying" | "copied" | "failed"
@@ -111,7 +194,6 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
       document.removeEventListener("pointerdown", dismiss);
     };
   }, [menuOpen]);
-  const caseCount = copy.caseStudy.projects.length;
   const partnerFooterTiles = copy.partners.tiles.filter(
     (tile) => tile.kind === "policy" || tile.kind === "cta",
   );
@@ -170,49 +252,6 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
     };
   }, []);
 
-  const goToCase = (index: number, direction: CaseDirection) => {
-    const nextIndex = ((index % caseCount) + caseCount) % caseCount;
-    if (nextIndex === activeCaseIndex) return;
-
-    if (caseTransitionRef.current !== null) {
-      window.clearTimeout(caseTransitionRef.current);
-    }
-    setCaseDirection(direction);
-    setPreviousCaseIndex(activeCaseIndex);
-    setActiveCaseIndex(nextIndex);
-    setCaseAnnouncement(
-      `${String(nextIndex + 1).padStart(2, "0")} / ${String(caseCount).padStart(2, "0")}: ${copy.caseStudy.projects[nextIndex].title}`,
-    );
-    caseTransitionRef.current = window.setTimeout(() => {
-      setPreviousCaseIndex(null);
-      caseTransitionRef.current = null;
-    }, 440);
-  };
-
-  const handleCaseCarouselKeyDown = (event: KeyboardEvent<HTMLButtonElement>, from = activeCaseIndex) => {
-    if (event.currentTarget !== event.target) return;
-
-    const destinations: Record<
-      string,
-      { index: number; direction: CaseDirection }
-    > = {
-      "ArrowLeft": { index: from - 1, direction: "previous" },
-      "ArrowRight": { index: from + 1, direction: "next" },
-      "Home": { index: 0, direction: "previous" },
-      "End": { index: caseCount - 1, direction: "next" },
-    };
-    const destination = destinations[event.key];
-    if (destination === undefined) return;
-
-    event.preventDefault();
-    goToCase(destination.index, destination.direction);
-    const selectors = event.currentTarget.closest(".case-carousel-index");
-    if (selectors) {
-      const index = (destination.index + caseCount) % caseCount;
-      selectors.querySelectorAll("button")[index]?.focus();
-    }
-  };
-
   const copyCollaborationBrief = async () => {
     const attempt = ++copyAttemptRef.current;
     const fallbackCopy = () => {
@@ -270,12 +309,6 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
       copyResetRef.current = null;
     }
     setCopyState("idle");
-    if (caseTransitionRef.current !== null) {
-      window.clearTimeout(caseTransitionRef.current);
-      caseTransitionRef.current = null;
-    }
-    setPreviousCaseIndex(null);
-    setCaseAnnouncement("");
     setLocale(nextLocale);
     setPreferenceAnnouncement(
       siteCopy[nextLocale].preferences[
@@ -341,9 +374,6 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
     () => () => {
       if (copyResetRef.current !== null) {
         window.clearTimeout(copyResetRef.current);
-      }
-      if (caseTransitionRef.current !== null) {
-        window.clearTimeout(caseTransitionRef.current);
       }
     },
     [],
@@ -560,184 +590,7 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
       <SelectedWork locale={locale}/>
       <Experience locale={locale}/>
 
-      <section className="section case-study" id="case-study" aria-labelledby="case-study-title">
-        <h2 id="case-study-title">{zh?"往期项目":"Project archive"}</h2>
-        <div
-          className="case-carousel section-reveal"
-          role="region"
-          aria-roledescription="carousel"
-          aria-labelledby="case-study-title"
-          data-direction={caseDirection}
-        >
-          <p className="sr-only" id="case-carousel-instructions">
-            {copy.caseStudy.keyboardHint}
-          </p>
-          <div className="case-carousel-bar">
-            <button
-              className="case-carousel-button case-carousel-prev"
-              type="button"
-              aria-label={copy.caseStudy.previous}
-              aria-controls="case-carousel-track"
-              aria-describedby="case-carousel-instructions"
-              onClick={() => goToCase(activeCaseIndex - 1, "previous")}
-              onKeyDown={handleCaseCarouselKeyDown}
-              aria-keyshortcuts="ArrowLeft ArrowRight Home End"
-            >
-              <span aria-hidden="true">←</span>
-            </button>
-            <div className="case-carousel-position" aria-hidden="true">
-              <span>{String(activeCaseIndex + 1).padStart(2, "0")} / {String(caseCount).padStart(2, "0")}</span>
-              <strong>{copy.caseStudy.projects[activeCaseIndex].purpose}</strong>
-            </div>
-            <button
-              className="case-carousel-button case-carousel-next"
-              type="button"
-              aria-label={copy.caseStudy.next}
-              aria-controls="case-carousel-track"
-              aria-describedby="case-carousel-instructions"
-              onClick={() => goToCase(activeCaseIndex + 1, "next")}
-              onKeyDown={handleCaseCarouselKeyDown}
-              aria-keyshortcuts="ArrowLeft ArrowRight Home End"
-            >
-              <span aria-hidden="true">→</span>
-            </button>
-          </div>
-
-          <div className="case-carousel-index" role="group" aria-label={copy.caseStudy.selectorLabel}>
-            {copy.caseStudy.projects.map((project, index) => (
-              <button
-                className="case-index-button"
-                onKeyDown={(event) => handleCaseCarouselKeyDown(event, index)}
-                aria-keyshortcuts="ArrowLeft ArrowRight Home End"
-                type="button"
-                data-active={index === activeCaseIndex ? "true" : "false"}
-                aria-pressed={index === activeCaseIndex}
-                aria-controls={`case-${project.id}`}
-                onClick={() => goToCase(index, index < activeCaseIndex ? "previous" : "next")}
-                key={project.id}
-              >
-                <span>{project.number}</span>
-                <strong>{project.title}</strong>
-              </button>
-            ))}
-          </div>
-
-          <div className="case-carousel-viewport">
-            <div
-              className="case-carousel-track"
-              id="case-carousel-track"
-            >
-              {copy.caseStudy.projects.map((project, index) => {
-                const caseState = index === activeCaseIndex
-                  ? "active"
-                  : index === previousCaseIndex
-                    ? "exiting"
-                    : "inactive";
-
-                return (
-                  <article
-                    className="system-case"
-                    id={`case-${project.id}`}
-                    data-case-id={project.id}
-                    data-state={caseState}
-                    data-active={index === activeCaseIndex ? "true" : "false"}
-                    key={project.id}
-                    role="group"
-                    aria-roledescription="slide"
-                    aria-label={`${index + 1} / ${caseCount}: ${project.title}`}
-                    aria-hidden={index !== activeCaseIndex}
-                    inert={index !== activeCaseIndex}
-                  >
-                  <figure className="system-case-media">
-                    <div className="system-case-media-meta">
-                      <span>{copy.caseStudy.imageLabel}</span>
-                      <span>{project.number} / {project.year}</span>
-                    </div>
-                    <div className="system-case-image-frame">
-                      {/* A plain image keeps the same self-hosted asset path in both the Sites and GitHub Pages builds. */}
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        className="system-case-image"
-                        src={project.imageSrc}
-                        alt={project.imageAlt}
-                        width={project.imageWidth}
-                        height={project.imageHeight}
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </div>
-                    <div className="system-case-flow" aria-hidden="true">
-                      {project.flow.map((node, flowIndex) => (
-                        <span className="system-case-flow-item" key={node}>
-                          <span>{node}</span>
-                          {flowIndex < project.flow.length - 1 ? <i>→</i> : null}
-                        </span>
-                      ))}
-                    </div>
-                    <figcaption>{project.imageNote}</figcaption>
-                  </figure>
-
-                  <div className="system-case-content">
-                    <span className="system-case-purpose">{project.purpose}</span>
-                    <p className="system-case-eyebrow">
-                      {project.number} / {project.year} / {project.category}
-                    </p>
-                    <h3>{project.title}</h3>
-                    <p className="system-case-summary">{project.summary}</p>
-
-                    <details className="case-further" onToggle={refreshScrollLayout}>
-                      <summary>{zh?"技术细节与职责":"Engineering and role"}</summary>
-                    <dl className="system-case-facts">
-                      {project.facts.map((fact) => (
-                        <div key={fact.id}>
-                          <dt>{fact.label}</dt>
-                          <dd>{fact.value}</dd>
-                        </div>
-                      ))}
-                    </dl>
-
-                    <div className="system-case-role">
-                      <span>{copy.caseStudy.roleLabel}</span>
-                      <strong>{project.role}</strong>
-                      <p>{project.roleNote}</p>
-                    </div>
-
-                    <ul className="system-case-tags" aria-label={project.tagsLabel}>
-                      {project.tags.map((tag) => <li key={tag}>{tag}</li>)}
-                    </ul>
-
-                    </details>
-                    <div className="system-case-actions">
-                      <a
-                        className="system-case-detail-link"
-                        href={casePath(project.id)}
-                        hrefLang="zh-CN"
-                        tabIndex={index === activeCaseIndex ? 0 : -1}
-                      >
-                        {locale === "zh" ? "查看完整案例" : "Read the full case (Chinese)"}<span aria-hidden="true">↗</span>
-                      </a>
-                      <a
-                        className="system-case-cta"
-                        href={contactPath(locale, { kind: "case", id: project.id })}
-                        onClick={(event) => selectContact(event, { kind: "case", id: project.id })}
-                        aria-label={`${copy.caseStudy.discuss}: ${project.title}`}
-                        tabIndex={index === activeCaseIndex ? 0 : -1}
-                      >
-                        {copy.caseStudy.discuss}<span aria-hidden="true">→</span>
-                      </a>
-                    </div>
-                  </div>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-          <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
-            {caseAnnouncement}
-          </p>
-        </div>
-        <p className="case-disclosure section-reveal">{copy.caseStudy.disclosure}</p>
-      </section>
+      <ProjectArchive locale={locale} selectContact={selectContact} />
 
       <section className="about" id="about">
         <div className="about-copy">
