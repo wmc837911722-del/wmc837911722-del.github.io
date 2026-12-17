@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { noteForProject, notePath } from "./field-notes/catalog";
+import { hasDemo, noteForProject, notePath } from "./field-notes/catalog";
 import type { Locale } from "./site-copy";
 
 const symbols = {
@@ -172,6 +172,9 @@ export function SelectedWork({ locale }: { locale: Locale }) {
       <div className="folio-grid">
         {projects.map((project) => {
           const [name, status, intro] = project[locale];
+          const story = noteForProject(project.id);
+          const interactive = story && hasDemo(story);
+          const action = interactive ? zh ? "业务演示" : "Try demo" : zh ? "实战复盘" : "Read notes";
           return (
             <article id={"project-" + project.id} className="featured-work-card" key={project.id}>
               <div className="folio-art">
@@ -189,7 +192,16 @@ export function SelectedWork({ locale }: { locale: Locale }) {
                 </button>
               </h3>
               <p>{intro}</p>
-              <small>{status}</small>
+              <div className="folio-foot">
+                <small>{status}</small>
+                {story && (
+                  <a href={notePath(story) + (interactive ? "#demo" : "")} hrefLang="zh-CN"
+                    aria-label={action + " · " + name + (zh ? "" : " (in Chinese)")}>
+                    {action}
+                    <Icon name="right" />
+                  </a>
+                )}
+              </div>
             </article>
           );
         })}
@@ -224,6 +236,11 @@ export function SelectedWork({ locale }: { locale: Locale }) {
             ))}
           </dl>
           <p>{active.stack}</p>
+          {note && hasDemo(note) && (
+            <a href={notePath(note) + "#demo"} hrefLang="zh-CN" className="text-action">
+              {zh ? "打开交互式业务演示" : "Try the demo in Chinese"}<Icon name="right" />
+            </a>
+          )}
           {note && (
             <a href={notePath(note)} hrefLang="zh-CN" className="text-action">
               {zh ? "阅读 FDE 实战复盘" : "Read field notes in Chinese"}<Icon name="right" />

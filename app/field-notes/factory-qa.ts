@@ -1,7 +1,7 @@
 import type { Story } from "./types";
 
 export const factoryQA: Story = {
-  role: "团队项目 · 参与检索、工具接入与流式问答开发",
+  role: "团队项目 · 参与 Milvus 检索、MCP 工具接入与流式问答开发",
   lead: "“这台设备换型要看哪一页？手上的订单还差多少？仓里够发吗？”车间里一口气问出来的三个问题，背后分别是有版本的手册、会变的订单和有占用关系的库存。回答得像一个人可以，三种数字和依据却不能混在一起。",
   chapters: [
     {

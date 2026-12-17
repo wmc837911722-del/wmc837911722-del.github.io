@@ -31,6 +31,11 @@ GitHub profile: https://github.com/wmc837911722-del
 - https://wmc837911722-del.github.io/field-notes/live-schedule/
 - https://wmc837911722-del.github.io/field-notes/factory-qa/
 - https://wmc837911722-del.github.io/field-notes/verification-loop/
+- https://wmc837911722-del.github.io/field-notes/project-constitution/
+- https://wmc837911722-del.github.io/field-notes/product-context/
+- https://wmc837911722-del.github.io/field-notes/paired-review/
+- https://wmc837911722-del.github.io/field-notes/permission-check/
+- https://wmc837911722-del.github.io/field-notes/bot-workflow/
 
 ## Public case studies
 

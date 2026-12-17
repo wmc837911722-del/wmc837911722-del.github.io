@@ -77,9 +77,18 @@ html[lang="en"] .role-line b{display:none}
 .folio-grid button .glyph{color:var(--copy);width:19px;height:19px;transition:transform .3s}
 .folio-grid article:is(:hover,:focus-within) img {transform:scale(1.055)}
 .folio-grid article:is(:hover,:focus-within) button,.folio-grid article:is(:hover,:focus-within) .glyph{color:var(--accent)}
-.folio-grid article:hover .glyph{transform:translate(2px,-2px)}
+.folio-grid article:hover button .glyph{transform:translate(2px,-2px)}
 .folio-grid p,.experience p,.about-copy p,.portfolio .fde-learning-intro,.portfolio .contact-copy>p{font-size:15px;line-height:1.8;color:var(--copy);text-wrap:pretty}
-.folio-grid small{font-size:13px;color:var(--accent);margin-top:auto;padding-top:15px}
+.folio-foot{container-type:inline-size;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 10px;margin-top:auto;padding-top:8px}
+.folio-foot small{font-size:13px;color:var(--copy)}
+.folio-foot a{display:inline-flex;align-items:center;gap:5px;position:relative;min-height:44px;color:var(--accent);font-size:14px;font-weight:600}
+.folio-foot a:hover{text-decoration:underline;text-underline-offset:4px}
+@container (max-width: 270px) {
+  html[lang="en"] .folio-foot small{flex-basis:100%}
+}
+@container (max-width: 245px) {
+  .folio-foot small{flex-basis:100%}
+}
 html:has(dialog[open]) {overflow:hidden}
 .project-dialog{width:min(90vw,580px);max-height:87dvh;padding:0;position:fixed;inset:0;overscroll-behavior:contain;margin:auto;border:none;background:var(--canvas);border-radius:16px;color:var(--fg)}
 .project-dialog::backdrop {background:rgba(7,17,41,.54)}
@@ -365,7 +374,7 @@ html:has(dialog[open]) {overflow:hidden}
   .portfolio .about-copy>p:last-child{font-size:15px}
   .folio-grid{gap:28px 18px}
   .folio-title a{font-size:14px}
-  .folio-grid small{padding-top:8px}
+  .folio-foot{padding-top:3px}
   .folio-grid button{padding-top:12px}
   .folio-grid p{font-size:14px}
   .portfolio .contact-email{grid-template-columns:minmax(0,1fr) auto}

@@ -589,7 +589,7 @@ test("Sites serves both localized roots and the seven case routes with indexable
 test("field note routes render their own article and canonical URL on Sites", async () => {
   const base = "dist-github-pages/field-notes/";
   const slugs = await readdir(new URL(base, projectRoot));
-  assert.equal(slugs.length, 7);
+  assert.equal(slugs.length, 12);
   for (const slug of slugs) {
     const route = `/field-notes/${slug}/`;
     const page = await fetchSitesDocument(route);
