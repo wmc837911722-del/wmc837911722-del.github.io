@@ -5,6 +5,7 @@ import Home from "../../app/home";
 import { getProject } from "../../app/seo";
 import "../../app/globals.css";
 import "./github-pages.css";
+import "../../app/portfolio.css";
 
 const rootElement = document.getElementById("root");
 

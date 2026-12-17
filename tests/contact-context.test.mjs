@@ -102,8 +102,20 @@ test("homepage renders early selected work, native compact guide, and contact so
   for (const path of ["index.html", "en/index.html"]) {
     const html = await readFile(new URL(`../dist-github-pages/${path}`, import.meta.url), "utf8");
     assert.ok(html.indexOf('id="featured-work"') < html.indexOf('id="services"'));
-    assert.equal((html.match(/class="featured-work-card"/g) ?? []).length, 3);
+    assert.equal((html.match(/class="featured-work-card"/g) ?? []).length, 4);
     assert.match(html, /href="#featured-work"/);
+    assert.match(html, /id="experience"/);
+    assert.match(html, /href="\/fengyu-fde\.pdf" download/);
+    assert.match(html, /DeepSeek Bot/);
+    assert.match(html, /Vibe Coding/);
+    assert.equal((html.match(/企业内网已上线|Live on intranet/g) ?? []).length, 2);
+    for (const art of ["bot", "scm", "crm", "arena"]) {
+      assert.ok(html.includes(`/art/${art}.svg`));
+      const svg = await readFile(new URL(`../dist-github-pages/art/${art}.svg`, import.meta.url), "utf8");
+      assert.doesNotMatch(svg, /<script|<foreignObject/i);
+    }
+    const pdf = await readFile(new URL("../dist-github-pages/fengyu-fde.pdf", import.meta.url));
+    assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
     assert.match(html, /<details class="fde-learning-details">/);
     assert.doesNotMatch(html, /<details class="fde-learning-details"[^>]*\bopen/);
     assert.match(html, /<details class="contact-brief-preview">/);

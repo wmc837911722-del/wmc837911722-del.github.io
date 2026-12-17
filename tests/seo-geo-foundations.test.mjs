@@ -24,7 +24,7 @@ const rootPages = {
       en: `${primaryOrigin}/en/`,
       "x-default": primaryRoot,
     },
-    visibleMarkers: ["把业务难题", "AI 场景诊断与路线设计"],
+    visibleMarkers: ["你好，我是", "AI 场景诊断与路线设计"],
   },
   en: {
     outputPath: "en/index.html",
@@ -40,7 +40,7 @@ const rootPages = {
       "x-default": primaryRoot,
     },
     visibleMarkers: [
-      "Turn real problems",
+      "Forward Deployed Engineer",
       "AI use-case discovery &amp; roadmap",
     ],
   },

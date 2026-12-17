@@ -1,0 +1,288 @@
+@font-face{font-family:FYSign;src:url("/type/sign.woff2") format("woff2");font-display:swap}
+@font-face{font-family:FYInk;src:url("/type/ink.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:FYSans;src:url("/type/sans.woff2") format("woff2");font-weight:700;font-display:swap}
+html[data-theme] {
+  --canvas:#0c1526; --base:#101c30; --fg:#f0f4ff; --copy:#b9c6db; --accent:#90b6ff;
+  --rule:#2c3b52; --wash:#15223a; --button:#375edf; --stroke:#586882; --over:#94bcff;
+  --night:var(--canvas); --white:var(--fg); --ink:var(--fg); --line-light:var(--rule); --line-dark:var(--rule);
+  --header-muted:var(--copy); --muted:var(--copy); --blue:var(--accent); --blue-bright:var(--accent); --ice:var(--accent);
+  --paper:var(--base); --paper-soft:var(--wash); --night-soft:var(--wash); --interactive-bg:var(--fg); --interactive-fg:var(--canvas);
+  --wrap:min(1200px,86vw); --art:url("/art/dusk.webp"); --bar:78px;
+  --heading:FYSans,FYInk,"Songti SC","STSong","Noto Serif CJK SC",serif;
+  scroll-padding-top:var(--bar);scrollbar-color:var(--stroke) var(--base);
+}
+html[data-theme="light"] {
+  --canvas:#fafbf9; --base:#fff; --fg:#131e34; --copy:#515f75; --accent:#224fcd; --button:#224fcd;
+  --rule:#dfe5ed; --stroke:#a4b1c5; --wash:#f3f6fb; --over:#1941b2; --art:url("/art/dawn.webp");
+}
+body{font-family:var(--font-geist-sans),-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+::selection{background:var(--accent);color:var(--canvas)}
+:is(summary,button,a):focus-visible{outline:3px solid var(--accent);outline-offset:4px;border-radius:5px}
+button,summary{cursor:pointer}
+.portfolio {background:var(--canvas);color:var(--fg);line-height:1.55}
+.wrap,.portfolio .section,.portfolio .about,.portfolio .contact,.portfolio footer,.case-detail-article {width:var(--wrap);margin-inline:auto;min-width:0}
+.glyph {width:1.2em;height:1.2em;display:block;flex-shrink:0}
+.fy-header {position:sticky;top:0;z-index:80;background:var(--canvas);border-bottom:1px solid var(--rule)}
+.fy-bar,.fy-brand,.fy-bar .header-controls,.fy-bar nav,.nav-contact,.fy-action,.intro-actions,.role-line,.role-line span,.folio-title,.folio-title a,.text-action,.folio-grid button,.experience li div,.email-row,.copy-email{display:flex;align-items:center}
+.fy-bar {height:var(--bar);justify-content:space-between;gap:24px}
+.fy-brand {gap:10px;font:700 24px/1 FYSans,sans-serif;letter-spacing:-.035em}
+.brand-mark-fy{width:43px;height:38px;color:var(--accent)}
+.fy-bar nav {gap:clamp(22px,3.1vw,50px);font-size:15px;font-weight:550}
+.fy-bar nav a:not(.nav-cta) {color:var(--fg);padding-block:11px;line-height:1.35}
+.fy-bar nav a:not(.nav-cta)::after {bottom:2px;background:var(--accent)}
+.fy-bar nav a:not(.nav-cta):hover,.fy-brand:hover,.folio-title a:hover,.text-action:hover {color:var(--accent)}
+.fy-bar .header-controls {gap:3px}
+.fy-bar .preference-control,.nav-toggle,.close-dialog,.copy-email {border:0;border-radius:9px;color:var(--fg);background:transparent;font-weight:600;font-size:14px}
+.fy-bar .theme-control,.nav-toggle,.close-dialog,.copy-email{font-size:17px}
+.fy-bar .preference-control:hover,.nav-toggle:hover,.close-dialog:hover,.copy-email:hover{color:var(--accent);background:var(--wash);transform:none}
+.nav-contact,.fy-action {border-radius:9px;gap:11px;justify-content:center;min-height:44px;transition:background .22s,transform .22s,border-color .22s}
+.nav-contact{padding:0 19px;margin-left:15px;color:var(--canvas);background:var(--fg);font-size:14px;font-weight:600}
+.nav-contact:hover {background:var(--accent)}
+.nav-toggle{display:none}
+.portfolio .scroll-progress{height:2px}
+.intro-view{position:relative;display:flex;align-items:center;min-height:clamp(474px,38.8vw,630px);isolation:isolate;overflow:clip}
+.view-art{position:absolute;inset:auto -12px 0 auto;width:min(70vw,1180px);height:100%;background:var(--art) no-repeat right center/contain;z-index:-1;pointer-events:none}
+.introduction{width:48%;padding:52px 0 56px}
+html[lang] .intro-view h1.hello{
+  margin:0 0 24px;padding:0;display:flex;align-items:center;white-space:nowrap;gap:.06em;
+  font:700 clamp(46px,4.35vw,72px)/1.15 var(--heading);letter-spacing:-.025em;color:var(--fg)
+}
+html[lang="zh-CN"] .hello span {font:400 1.46em/.98 FYSign,"Kaiti SC",serif;letter-spacing:-.02em;transform:rotate(-4deg);color:var(--accent)}
+html[lang="en"] .intro-view h1.hello {gap:.23em;font-size:clamp(46px,4.6vw,74px)}
+html[lang="en"] .hello span{color:var(--accent)}
+.role-line{gap:17px;flex-wrap:wrap;font-size:clamp(19px,1.52vw,24px);line-height:1.45}
+.role-line strong{font-weight:650}
+.role-line b{margin-left:.23em;font:700 .93em FYSans,sans-serif}
+.role-line span{font-size:15px;color:var(--copy);gap:5px;padding-left:15px;border-left:1px solid var(--stroke);line-height:1.05}
+html[lang="en"] .role-line{font-size:clamp(16px,1.3vw,20px)}
+html[lang="en"] .role-line b{display:none}
+.introduction>p{margin-top:17px;max-width:min(26em,91%);text-wrap:pretty;color:var(--copy);font-size:clamp(16px,1.24vw,18px);line-height:1.88}
+.intro-actions{margin-top:30px;gap:14px}
+.fy-action {width:fit-content;min-height:49px;padding:0 23px;font-size:15px;font-weight:600;border:1px solid var(--stroke);background:var(--canvas)}
+.fy-action:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+.fy-action.strong{color:white;background:var(--button);border-color:transparent}
+.fy-action.strong:hover{background:#173fae}
+.fy-action .glyph,.role-line .glyph{stroke-width:1.85}
+.portfolio h2,.portfolio .contact h2,.project-dialog h2{font:700 clamp(30px,2.4vw,40px)/1.27 var(--heading);letter-spacing:-.016em;margin:0;text-wrap:balance}
+.folio{border-top:1px solid var(--rule);padding:48px 0 64px}
+.folio-title,.experience li div{justify-content:space-between;gap:20px}
+.folio-title a,.text-action{gap:8px;min-height:44px;font-weight:550;font-size:15px;color:var(--copy)}
+.folio-title .glyph{transform:rotate(-45deg)}
+.folio-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(15px,1.7vw,26px);margin-top:28px}
+.folio-grid article{display:flex;position:relative;flex-direction:column;min-width:0;align-items:stretch}
+.folio-art{overflow:hidden;border-radius:14px;background:var(--wash);aspect-ratio:1.9}
+.folio-art img{height:100%;width:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.75,.25,1)}
+.folio-grid button{width:100%;justify-content:space-between;gap:6px;text-align:left;padding:17px 0 7px;color:var(--fg);font-size:clamp(18px,1.35vw,22px);font-weight:670}
+.folio-grid button::after{content:"";position:absolute;inset:0;border-radius:14px}
+.folio-grid button .glyph{color:var(--copy);width:19px;height:19px;transition:transform .3s}
+.folio-grid article:is(:hover,:focus-within) img {transform:scale(1.055)}
+.folio-grid article:is(:hover,:focus-within) button,.folio-grid article:is(:hover,:focus-within) .glyph{color:var(--accent)}
+.folio-grid article:hover .glyph{transform:translate(2px,-2px)}
+.folio-grid p,.experience p,.about-copy p,.portfolio .fde-learning-intro,.portfolio .contact-copy>p{font-size:15px;line-height:1.8;color:var(--copy);text-wrap:pretty}
+.folio-grid small{font-size:13px;color:var(--accent);margin-top:auto;padding-top:15px}
+html:has(dialog[open]) {overflow:hidden}
+.project-dialog{width:min(90vw,580px);max-height:87dvh;padding:0;position:fixed;inset:0;overscroll-behavior:contain;margin:auto;border:none;background:var(--canvas);border-radius:16px;color:var(--fg)}
+.project-dialog::backdrop {background:rgba(7,17,41,.54)}
+.detail-sheet{position:relative;padding:clamp(24px,4vw,44px)}
+.detail-sheet h2{margin-right:35px}
+.project-dialog p,.project-dialog dd{color:var(--copy);line-height:1.75;font-size:15px;margin-top:7px}
+.project-dialog dl{padding-bottom:20px;border-bottom:1px solid var(--rule);margin-bottom:17px}
+.project-dialog dt{font-weight:650;margin-top:20px}
+.project-dialog a{margin-top:22px}
+.close-dialog{display:grid;place-items:center;position:absolute;top:14px;right:14px;width:44px;height:44px}
+.experience,.portfolio .about,.portfolio .section,.portfolio .contact{border-top:1px solid var(--rule);padding:64px 0;margin-block:0;background:none;color:var(--fg)}
+.experience,.about-copy {display:grid;grid-template-columns:28% minmax(0,1fr);gap:6%}
+.experience .text-action{color:var(--accent);margin-top:16px;width:max-content}
+.experience li+li{margin-top:25px;padding-top:25px;border-top:1px solid var(--rule)}
+.experience li h3{font-size:20px;font-weight:650}
+.experience li span{color:var(--copy);font-size:14px;font-variant-numeric:tabular-nums}
+.experience li p{margin-top:10px;max-width:43em}
+.portfolio .case-carousel{margin-top:30px;border-radius:14px}
+.case-carousel .case-index-button{min-width:0;color:var(--copy)}
+.case-carousel .case-index-button:not([data-active="true"]):hover{background:var(--wash);color:var(--accent)}
+.case-carousel .case-index-button[data-active="true"]{color:white;background:var(--button)}
+.case-carousel .case-index-button:not([data-active="true"]) span{color:var(--accent)}
+.case-carousel .system-case-content{padding:clamp(24px,2.3vw,38px)}
+.case-carousel .system-case-content h3{font-size:clamp(25px,2.2vw,35px);line-height:1.32;letter-spacing:-.01em;margin-top:16px}
+.case-carousel :is(.system-case-summary,.system-case-facts dd,.system-case-role p,.system-case-tags li,.system-case-role>span),.portfolio :is(.case-disclosure,.partner-intro,.service-main p,.service-card ul,.steps p,.fde-learning-audience span,.fde-learning-path p,.fde-learning-proof p,.fde-learning-proof small){color:var(--copy)}
+.case-carousel .system-case-role,.case-carousel .system-case-purpose{background:var(--wash);color:var(--fg)}
+.case-carousel .system-case-actions a{font-size:14px;gap:6px;letter-spacing:0}
+.case-carousel .system-case-content h3,.case-carousel .system-case-facts dt,.case-carousel .system-case-role>span{overflow-wrap:anywhere}
+.case-carousel .case-carousel-index{grid-template-columns:repeat(7,minmax(0,1fr))}
+.portfolio .case-disclosure{margin-top:18px}
+.portfolio .about {min-height:0;display:block;position:relative;overflow:visible}
+.portfolio .about-copy {max-width:none;margin:0;padding:0;width:100%;align-items:start}
+.portfolio .about-copy>p:last-child{margin:0;color:var(--copy);font-size:16px;line-height:1.9;max-width:43em}
+.cooperation{margin-top:30px}
+.cooperation summary,.qr-disclosure summary{list-style:none;padding:14px 0;color:var(--accent);font-size:16px;font-weight:600}
+.cooperation>summary::after,.qr-disclosure>summary::after{content:"+";float:right}
+:is(.cooperation,.qr-disclosure)[open]>summary::after{content:"−"}
+.cooperation .section{width:100%;padding:30px 0;border:none}
+.cooperation h3{font-size:24px;margin-bottom:20px}
+.cooperation .service-card{padding:22px 0}
+.cooperation .service-main h3,.cooperation .steps h3{font-size:19px;margin:0;line-height:1.4;letter-spacing:0}
+.cooperation .ticker {color:var(--fg);background:var(--wash);border:none;border-radius:9px}
+.cooperation .ticker-group{font-size:18px;padding:18px 0}
+.cooperation .ticker-group i{background:var(--accent)}
+.portfolio .fde-learning{--fde-accent:var(--accent)}
+.portfolio .fde-learning::before,.portfolio .contact::before{content:none}
+.portfolio .fde-learning-intro{margin:19px 0}
+.portfolio .fde-learning>.fde-learning-actions{margin:0;padding:0}
+.portfolio .fde-learning-link{font-size:14px;border-radius:8px}
+.portfolio .fde-learning-details{margin-top:24px}
+.portfolio .contact {min-height:0;overflow:visible}
+.portfolio .contact-bottom{align-items:start;margin-top:26px;border:0;padding:0;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.portfolio .contact-actions{gap:0;margin:0}
+.portfolio .contact-link{align-items:center;font-size:16px;min-height:52px;gap:10px;padding:0}
+.portfolio .contact-email-list{margin-top:12px;border:0}
+.email-row{border-bottom:1px solid var(--rule);position:relative}
+.portfolio .contact-email {flex:1;min-width:0;gap:10px;border:0}
+.portfolio .contact-email-label,.portfolio .contact-wechat figcaption p{color:var(--copy)}
+.copy-email{min-width:44px;min-height:44px;justify-content:center;color:var(--accent)}
+.copy-email span:not(:empty){position:absolute;bottom:100%;right:0;background:var(--fg);color:var(--canvas);border-radius:6px;padding:6px 10px;font-size:13px}
+.portfolio .contact-wechat{grid-template-columns:1fr}
+.portfolio .contact-wechat figcaption strong {font-size:18px;margin-top:8px}
+.portfolio footer{padding:26px 0;color:var(--copy);background:transparent;letter-spacing:0;font-size:13px;border-color:var(--rule)}
+.portfolio .footer-links a,.portfolio .contact-brief-preview summary{color:var(--accent)}
+.case-detail-header{width:var(--wrap);margin-inline:auto;padding:12px 0}
+.case-detail-header .wordmark{font:400 37px/1 FYSign,serif;letter-spacing:0;color:var(--accent)}
+.case-detail-article {padding:36px 0 70px}
+.case-detail-hero{margin-top:48px}
+.case-detail-page .case-detail-intro h1{margin:18px 0;font:700 clamp(35px,3.5vw,55px)/1.27 var(--heading);letter-spacing:0}
+.case-detail-media,.case-detail-proof aside{border-radius:14px}
+.case-detail-page .system-case-purpose{background:var(--wash);color:var(--accent)}
+.case-detail-page :is(.case-detail-section,.case-detail-technology,.case-detail-more){margin-top:60px;padding-top:30px}
+.case-detail-page h2{line-height:1.28;letter-spacing:-.02em}
+@media(max-width:1120px){
+  html[data-theme]{--wrap:89vw}
+  .fy-bar nav{gap:21px}
+  .fy-bar .header-controls{gap:0}
+  .nav-contact{margin-left:7px}
+  .case-carousel .case-carousel-index{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .intro-view{min-height:450px}
+  .view-art{width:72vw;background-position:right 68%}
+  .introduction>p{max-width:84%}
+  .folio-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 24px}
+}
+@media(max-width:940px){
+  html[data-theme]{--bar:68px}
+  .fy-bar nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--canvas);padding:12px 5.5vw 24px;box-shadow:0 20px 30px #03102b14}
+  .fy-bar nav[data-open="true"]{display:grid;gap:3px}
+  .fy-bar nav a{font-size:16px}
+  .nav-toggle {display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;margin-left:5px}
+  .nav-contact{padding:0 14px}
+  .intro-view{min-height:414px}
+  .introduction{width:56%}
+  .intro-actions{gap:10px}
+  .fy-action{padding:0 16px}
+  .view-art{width:68vw;right:-5vw}
+  .experience li div{align-items:start;flex-direction:column;gap:4px}
+  .portfolio .contact-bottom{grid-template-columns:1fr;gap:20px}
+}
+@media(max-width:750px){
+  html[data-theme]{--wrap:88vw;--bar:64px}
+  .fy-brand{font-size:20px;gap:6px}
+  .brand-mark-fy{width:33px}
+  .fy-bar{gap:4px}
+  .fy-bar .header-controls{justify-content:flex-end}
+  .fy-bar .preference-control{min-width:40px}
+  .nav-contact{margin-left:6px;gap:6px;font-size:13px;min-height:38px;padding:0 13px}
+  .nav-toggle{margin-left:0}
+  .intro-view{display:block;min-height:0;padding-bottom:min(54vw,300px)}
+  .intro-view .view-art{width:117%;height:min(61vw,346px);inset:auto -5% 0 auto;background-position:center bottom}
+  .introduction{width:100%;padding:48px 0 4px}
+  html[lang] .intro-view h1.hello{font-size:clamp(39px,9.8vw,52px);margin-bottom:19px}
+  .role-line{font-size:18px;gap:11px}
+  .role-line span{font-size:14px;padding-left:11px}
+  .introduction>p{margin-top:12px;max-width:30em;font-size:15px;line-height:1.75}
+  .intro-actions{margin-top:23px}
+  .fy-action{min-height:46px;padding:0 20px;font-size:14px}
+  .portfolio h2,.portfolio .contact h2,.project-dialog h2{font-size:28px}
+  .folio,.experience,.portfolio .about,.portfolio .section,.portfolio .contact{padding:38px 0}
+  .experience,.about-copy{grid-template-columns:1fr;gap:22px}
+  .experience .text-action{margin-top:4px}
+  .experience li h3{font-size:18px}
+  .portfolio .about-copy>p:last-child{font-size:15px}
+  .folio-grid{gap:28px 18px}
+  .folio-title a{font-size:14px}
+  .folio-grid small{padding-top:8px}
+  .folio-grid button{padding-top:12px}
+  .folio-grid p,.case-carousel .system-case-summary{font-size:14px}
+  .case-carousel .case-carousel-index{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .case-carousel .system-case-content{padding:20px}
+  .portfolio .contact-email{grid-template-columns:minmax(0,1fr) auto}
+  .contact-email-label{display:none}
+  .portfolio footer{flex-wrap:wrap;gap:16px;line-height:1.7}
+  .cooperation .section{padding:22px 0}
+  .case-detail-header nav a{white-space:normal}
+}
+@media(max-width:580px){.folio-grid{grid-template-columns:1fr;margin-top:20px}}
+@media(max-width:395px){
+  .nav-contact .glyph{display:none}
+  .nav-contact{margin-left:0}
+  .fy-bar .preference-control{min-width:36px}
+  .fy-brand{font-size:18px}
+  .fy-bar .theme-control,.nav-toggle{font-size:16px}
+  .role-line{font-size:16px}
+  .fy-action{padding:0 15px}
+}
+@media(max-width:350px){
+  .nav-contact{display:none}
+  .introduction{padding-top:36px}
+  html[lang] .intro-view h1.hello{font-size:35px}
+  .intro-actions{gap:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .portfolio *{animation:none!important;transition:none!important}
+}
+
+.fy-bar .language-control{font:700 14px FYSans,sans-serif;letter-spacing:0}
+.fy-bar .menu-contact{display:none}
+.fy-bar .header-controls button{min-width:44px;min-height:44px}
+.portfolio summary{min-height:44px}
+.case-further {margin-top:18px;border-block:1px solid var(--rule);padding:6px 0}
+.case-further summary{display:flex;align-items:center;justify-content:space-between;color:var(--accent);font-weight:600;font-size:14px;list-style:none}
+.case-further summary::after{content:"+";font-size:20px}
+.case-further[open] summary::after{content:"−"}
+.case-further .system-case-facts{margin-top:8px}
+.case-further .system-case-tags{margin:12px 0}
+.case-carousel .system-case-media{padding:24px;background:#101b31}
+.case-carousel .system-case-media .system-case-image-frame{margin:18px 0;flex:0 1 auto;box-shadow:none;border:none;background:none}
+.case-carousel .system-case-flow {margin-top:auto}
+.case-carousel .system-case-actions{grid-template-columns:1fr 1fr}
+.case-carousel .case-index-button strong{font-size:13px}
+.case-carousel .system-case-detail-link,.case-carousel .system-case-cta{padding:0 0 6px;min-height:44px}
+.case-carousel .system-case-flow-item {font-size:10px;overflow-wrap:anywhere}
+.case-carousel .case-index-button {font-family:inherit;letter-spacing:0}
+.portfolio .contact-link{letter-spacing:0}
+@media (min-width:751px){
+  .view-art{mask-image:linear-gradient(90deg,transparent 6%,#000 28%)}
+}
+@media(max-width:940px){
+  .fy-bar .menu-contact{display:block}
+}
+@media(max-width:580px){
+  html[lang="en"] .folio-title{gap:6px}
+  html[lang="en"] .folio-title h2{font-size:clamp(18px,5.2vw,25px)}
+  html[lang="en"] .folio-title a{font-size:13px;white-space:nowrap}
+  html[lang="en"] .role-line span{border:none;padding:0}
+  .case-carousel .system-case-media{padding:15px}
+  .case-carousel .system-case-actions{grid-template-columns:1fr}
+  .case-carousel .system-case-flow-item{font-size:9px;letter-spacing:0}
+}
+
+.case-carousel-track{position:relative}
+.system-case[aria-hidden="true"]{position:absolute;inset:0 0 auto}
+.portfolio .service-card :is(li,.service-type){color:var(--copy)}
+.portfolio .service-card:is(:hover,:focus-visible) :is(.service-main>p,.service-number,li),
+.portfolio .service-card:is(:hover,:focus-visible) li::before{color:var(--interactive-fg)}
+.portfolio .service-card:is(:hover,:focus-visible) .card-arrow{background:var(--interactive-fg);color:var(--interactive-bg);border-color:transparent}
+.portfolio .fde-learning-capstone-copy>p:last-child{color:#fff}
+.case-detail-actions a{border-radius:9px;min-height:54px;font-size:15px}
+.case-detail-actions .primary-button{padding:0 20px;display:inline-flex;align-items:center;justify-content:space-between;gap:14px;font-weight:650}
+.case-detail-actions .primary-button:hover{color:#fff;background:var(--button)}
+@media(max-width:420px){
+  .case-detail-technology .case-detail-actions{grid-template-columns:1fr}
+  .case-detail-header .nav-cta{font-size:13px;min-width:0}
+}

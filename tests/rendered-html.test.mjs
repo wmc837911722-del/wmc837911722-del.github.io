@@ -104,7 +104,7 @@ test("server-renders the English route with an English root document", async () 
   assert.match(html, /<html lang="en" data-theme="dark" data-motion="pending">/);
   assert.match(html, /<main[^>]*lang="en"/);
   assert.match(html, /<title>Fengyu \| FDE for AI Product Delivery<\/title>/);
-  assert.match(html, /Turn real problems/);
+  assert.match(html, /Forward Deployed Engineer/);
   const partnerHtml = sectionById(html, "partners");
   assertAnonymizedExperienceStructure(partnerHtml);
   assert.match(partnerHtml, /Anonymized project experience/i);
@@ -125,7 +125,7 @@ test("server-renders the complete FDE portfolio", async () => {
   const html = await response.text();
   assert.match(html, /<html lang="zh-CN" data-theme="dark" data-motion="pending">/);
   assert.match(html, /<title>风雨｜FDE · AI 产品落地与系统交付<\/title>/);
-  assert.match(html, /把业务难题/);
+  assert.match(html, /你好，我是/);
   assert.match(html, /id="services"/);
   assert.match(html, /id="partners"/);
   const partnerHtml = sectionById(html, "partners");

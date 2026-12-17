@@ -1,6 +1,7 @@
 "use client";
 
 import { type KeyboardEvent, type MouseEvent, useEffect, useRef, useState } from "react";
+import { Mark, Icon, SelectedWork, Experience, EmailCopy } from "./portfolio";
 import { siteCopy, type Locale } from "./site-copy";
 import { contactBrief, contactPath, readContactContext, resolveContactContext, restoreInitialContactAnchor, type ContactContext } from "./contact-context";
 import {
@@ -85,7 +86,31 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
   const [contactContext, setContactContext] = useState<ContactContext | null>(null);
   const selectedContact = resolveContactContext(locale, contactContext);
   const collaborationBrief = contactBrief(locale, contactContext);
-  const featuredProjects = [0, 2, 1].map((index) => copy.caseStudy.projects[index]);
+  const zh = locale === "zh";
+  const [menuOpen,setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    document.querySelector<HTMLAnchorElement>("#primary-nav a")?.focus({preventScroll:true});
+    const dismiss = (event: Event) => {
+      if (event instanceof KeyboardEvent && event.key !== "Escape") return;
+      if (event instanceof PointerEvent && (event.target as Element).closest(".fy-header")) return;
+      setMenuOpen(false);
+      if (event instanceof KeyboardEvent) menuButton.current?.focus();
+    };
+    const closeOnLink = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest("#primary-nav a")) setMenuOpen(false);
+    };
+    document.addEventListener("click", closeOnLink);
+    document.addEventListener("keydown", dismiss);
+    document.addEventListener("pointerdown", dismiss);
+    return () => {
+      document.removeEventListener("click", closeOnLink);
+      document.removeEventListener("keydown", dismiss);
+      document.removeEventListener("pointerdown", dismiss);
+    };
+  }, [menuOpen]);
   const caseCount = copy.caseStudy.projects.length;
   const partnerFooterTiles = copy.partners.tiles.filter(
     (tile) => tile.kind === "policy" || tile.kind === "cta",
@@ -132,6 +157,11 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
       setContactContext(readContactContext(window.location.search));
       setCopyState("idle");
     };
+    if (["#services", "#partners", "#process"].includes(window.location.hash)) {
+      const panel = document.querySelector<HTMLDetailsElement>(".cooperation");
+      if (panel) panel.open = true;
+      document.getElementById(window.location.hash.slice(1))?.scrollIntoView({behavior:"instant"});
+    }
     const frame = window.requestAnimationFrame(synchronizeContact);
     window.addEventListener("popstate", synchronizeContact);
     return () => {
@@ -159,15 +189,15 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
     }, 440);
   };
 
-  const handleCaseCarouselKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+  const handleCaseCarouselKeyDown = (event: KeyboardEvent<HTMLButtonElement>, from = activeCaseIndex) => {
     if (event.currentTarget !== event.target) return;
 
     const destinations: Record<
       string,
       { index: number; direction: CaseDirection }
     > = {
-      "ArrowLeft": { index: activeCaseIndex - 1, direction: "previous" },
-      "ArrowRight": { index: activeCaseIndex + 1, direction: "next" },
+      "ArrowLeft": { index: from - 1, direction: "previous" },
+      "ArrowRight": { index: from + 1, direction: "next" },
       "Home": { index: 0, direction: "previous" },
       "End": { index: caseCount - 1, direction: "next" },
     };
@@ -176,6 +206,11 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
 
     event.preventDefault();
     goToCase(destination.index, destination.direction);
+    const selectors = event.currentTarget.closest(".case-carousel-index");
+    if (selectors) {
+      const index = (destination.index + caseCount) % caseCount;
+      selectors.querySelectorAll("button")[index]?.focus();
+    }
   };
 
   const copyCollaborationBrief = async () => {
@@ -264,7 +299,7 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
       'meta[name="theme-color"]',
     );
     if (themeColor) {
-      themeColor.content = nextTheme === "dark" ? "#080b12" : "#f7f7f2";
+      themeColor.content = nextTheme === "dark" ? "#0c1526" : "#fafbf9";
     }
     setTheme(nextTheme);
   };
@@ -373,43 +408,7 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
             reduceMotion: boolean;
           };
 
-          if (reduceMotion) {
-            gsap.set(
-              select(
-                ".hero-line, .hero-reveal, .section-reveal, .service-card, .capability-card",
-              ),
-              { clearProps: "all" },
-            );
-            return;
-          }
-
-          const intro = gsap.timeline({ defaults: { ease: "expo.out" } });
-          intro
-            .from(select(".site-header"), {
-              autoAlpha: 0,
-              y: -18,
-              duration: 0.65,
-            })
-            .from(
-              select(".hero-reveal"),
-              { autoAlpha: 0, y: 18, duration: 0.55, stagger: 0.08 },
-              "<0.1",
-            )
-            .from(
-              select(".hero-line"),
-              { yPercent: 115, duration: 1.05, stagger: 0.09 },
-              "<0.05",
-            )
-            .from(
-              select(".hero-bottom"),
-              { autoAlpha: 0, y: 28, duration: 0.7 },
-              "<0.35",
-            )
-            .from(
-              select(".hero-orbit"),
-              { autoAlpha: 0, scale: 0.72, rotation: -38, duration: 1.2 },
-              "<",
-            );
+          if (reduceMotion) return;
 
           gsap.to(select(".scroll-progress"), {
             scaleX: 1,
@@ -419,18 +418,6 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
               start: "top top",
               end: "bottom bottom",
               scrub: 0.2,
-            },
-          });
-
-          gsap.to(select(".hero-orbit"), {
-            rotation: 36,
-            yPercent: 18,
-            ease: "none",
-            scrollTrigger: {
-              trigger: select(".hero")[0],
-              start: "top top",
-              end: "bottom top",
-              scrub: 1,
             },
           });
 
@@ -445,85 +432,16 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
             },
           });
 
-          select(".section-reveal").forEach((element) => {
-            gsap.from(element, {
-              autoAlpha: 0,
-              y: 38,
-              duration: 0.75,
-              ease: "power3.out",
-              scrollTrigger: {
-                trigger: element,
-                start: "top 84%",
-                toggleActions: "play none none reverse",
-              },
-            });
-          });
-
-          select(".service-card").forEach((card) => {
-            gsap.from(card, {
-              autoAlpha: 0,
-              y: 72,
-              scale: 0.97,
-              rotationX: desktop ? 7 : 0,
-              transformPerspective: 900,
-              duration: 0.8,
-              ease: "power3.out",
-              scrollTrigger: {
-                trigger: card,
-                start: "top 86%",
-                toggleActions: "play none none reverse",
-              },
-            });
-          });
-
-          gsap.from(select(".capability-card"), {
-            autoAlpha: 0,
-            y: 34,
-            scale: 0.96,
-            duration: 0.6,
-            stagger: { each: 0.08, from: "start" },
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: select(".capability-grid")[0],
-              start: "top 78%",
-              toggleActions: "play none none reverse",
-            },
-          });
-
-          gsap.fromTo(
-            select(".about-mark"),
-            { xPercent: -18, rotation: -8 },
-            {
-              xPercent: 4,
-              rotation: 3,
-              ease: "none",
-              scrollTrigger: {
-                trigger: select(".about")[0],
-                start: "top bottom",
-                end: "bottom top",
-                scrub: 1,
-              },
-            },
-          );
-
           if (desktop) {
-            const contact = select(".contact")[0] as HTMLElement;
-            const glow = select(".cursor-glow")[0];
-            const moveX = gsap.quickTo(glow, "x", {
-              duration: 0.55,
-              ease: "power3.out",
-            });
-            const moveY = gsap.quickTo(glow, "y", {
-              duration: 0.55,
-              ease: "power3.out",
-            });
-            const moveGlow = (event: PointerEvent) => {
-              const bounds = contact.getBoundingClientRect();
-              moveX(event.clientX - bounds.left);
-              moveY(event.clientY - bounds.top);
+            const scene = select(".view-art")[0];
+            const drift = gsap.quickTo(scene, "x", { duration: 1.2, ease: "power2.out" });
+            const follow = (e: PointerEvent) => {
+              if (e.clientY < window.innerHeight && window.scrollY < window.innerHeight) {
+                drift(10 * (e.clientX / window.innerWidth - 0.5));
+              }
             };
-            contact.addEventListener("pointermove", moveGlow);
-            return () => contact.removeEventListener("pointermove", moveGlow);
+            window.addEventListener("pointermove", follow, { passive: true });
+            return () => window.removeEventListener("pointermove", follow);
           }
         },
         pageRef,
@@ -549,33 +467,26 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
   }, []);
 
   return (
-    <main ref={pageRef} lang={locale === "zh" ? "zh-CN" : "en"}>
+    <main className="portfolio" ref={pageRef} lang={locale === "zh" ? "zh-CN" : "en"}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }}
       />
       <div className="scroll-progress" aria-hidden="true" />
 
-      <header className="site-header">
-        <a className="wordmark" href="#top" aria-label={copy.header.home}>
-          风雨<span>®</span>
-        </a>
-        <p className="availability">
-          <span /> {copy.header.availability}
-        </p>
-        <div className="header-end">
-          <nav aria-label={copy.header.navLabel}>
-            <a href="#services">{copy.header.services}</a>
-            <a href="#partners">{copy.header.partners}</a>
+      <header className="fy-header" onBlur={event=>{
+        if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false);
+      }}>
+        <div className="wrap fy-bar">
+          <a className="fy-brand" href="#top" aria-label={copy.header.home} onClick={()=>setMenuOpen(false)}>
+            <Mark/><span>Fengyu</span>
+          </a>
+          <nav aria-label={copy.header.navLabel} id="primary-nav" data-open={menuOpen}>
+            <a href="#featured-work">{zh?"精选项目":"Projects"}</a>
+            <a href="#experience">{zh?"工作经历":"Experience"}</a>
             <a href="#case-study">{copy.header.caseStudy}</a>
-            <a href="#process">{copy.header.process}</a>
-            <a href="#about">{copy.header.about}</a>
             <a href="#fde-learning">{copy.header.fdeLearning}</a>
-            <a className="nav-cta" href="#contact">
-              <span className="nav-cta-full">{copy.header.contact}</span>
-              <span className="nav-cta-short">{copy.header.contactShort}</span>
-              <span aria-hidden="true">→</span>
-            </a>
+            <a className="menu-contact" href="#contact">{zh?"联系我":"Contact"}</a>
           </nav>
           <div
             className="header-controls"
@@ -612,10 +523,14 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
                   : copy.preferences.switchToDark
               }
             >
-              <span
-                className={`theme-symbol theme-symbol--${theme}`}
-                aria-hidden="true"
-              />
+              <Icon name={theme==="dark"?"sun":"moon"}/>
+            </button>
+            <a className="nav-contact" href="#contact" onClick={()=>setMenuOpen(false)}>
+              {zh?"联系我":"Contact"}<Icon name="arrow"/>
+            </a>
+            <button ref={menuButton} type="button" aria-controls="primary-nav" aria-expanded={menuOpen}
+              className="nav-toggle" aria-label={zh?"导航菜单":"Navigation menu"} onClick={()=>setMenuOpen(!menuOpen)}>
+              <Icon name={menuOpen?"close":"menu"}/>
             </button>
           </div>
         </div>
@@ -624,230 +539,29 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
         </span>
       </header>
 
-      <section className="hero" id="top">
-        <div className="hero-grid" aria-hidden="true" />
-        <div className="hero-orbit" aria-hidden="true">
-          <span />
-        </div>
-        <p className="hero-index hero-reveal" aria-hidden="true">
-          {copy.hero.index}
-        </p>
-        <div className="hero-kicker hero-reveal">
-          <span>{copy.hero.kicker}</span>
-          <span>{copy.hero.kickerAside}</span>
-        </div>
-        <h1>
-          {copy.hero.title.map((line, index) => (
-            <span className="hero-line-wrap" key={index}>
-              {line.outlined ? (
-                <em className="hero-line">{line.text}</em>
-              ) : (
-                <span className="hero-line">{line.text}</span>
-              )}
-            </span>
-          ))}
-        </h1>
-        <div className="hero-bottom">
-          <div className="hero-copy">
-            <span className="copy-number">{copy.hero.label}</span>
-            <p>{copy.hero.intro}</p>
-          </div>
-          <div className="hero-actions">
-            <a className="primary-button" href="#contact">
-              <span>{copy.hero.cta}</span>
-              <span className="button-arrow" aria-hidden="true">↓</span>
-            </a>
-            <a className="hero-cases-link" href="#featured-work">{copy.hero.casesCta}<span aria-hidden="true">↓</span></a>
-          </div>
-        </div>
-        <div className="scroll-cue hero-reveal" aria-hidden="true">
-          <span /> {copy.hero.scroll}
-        </div>
-      </section>
-
-      <section className="featured-work" id="featured-work" aria-labelledby="featured-work-title">
-        <div className="featured-work-heading">
-          <div><p className="kicker">SELECTED WORK</p><h2 id="featured-work-title">{locale === "zh" ? "先看与你接近的项目" : "Start with a relevant project"}</h2></div>
-          <a href="#case-study">{locale === "zh" ? "查看全部案例" : "Explore all case studies"}<span aria-hidden="true">↗</span></a>
-        </div>
-        <div className="featured-work-grid">
-          {featuredProjects.map((project) => (
-            <article className="featured-work-card" key={project.id}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={project.imageSrc} alt={project.imageAlt} width={project.imageWidth} height={project.imageHeight} loading="lazy" decoding="async" />
-              <div className="featured-work-copy">
-                <p className="kicker">{project.purpose}</p>
-                <h3><a href={casePath(project.id)} hrefLang="zh-CN">{project.title}</a></h3>
-                <p>{project.summary}</p>
-                <small>{project.role} · {project.imageNote}</small>
-                <div className="featured-work-actions">
-                  <a href={casePath(project.id)} hrefLang="zh-CN">{locale === "zh" ? "查看完整案例" : "Full case (Chinese)"}<span aria-hidden="true">↗</span></a>
-                  <a href={contactPath(locale, { kind: "case", id: project.id })} onClick={(event) => selectContact(event, { kind: "case", id: project.id })}>{copy.caseStudy.discuss}<span aria-hidden="true">→</span></a>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="ticker" aria-label={copy.ticker.aria}>
-        <div className="ticker-track">
-          {[0, 1, 2].map((group) => (
-            <div className="ticker-group" key={group} aria-hidden={group > 0}>
-              {copy.ticker.items.map((item, index) => (
-                <span className="ticker-item" key={`${group}-${index}`}>
-                  <span>{item}</span>
-                  <i aria-hidden="true" />
-                </span>
-              ))}
+      <section className="intro-view" id="top">
+        <div className="view-art" aria-hidden="true"/>
+        <div className="wrap">
+          <div className="introduction">
+            <h1 className="hello">{zh ? <>你好，我是<span>风雨</span></> : <>Hi, I’m <span>Fengyu</span></>}</h1>
+            <div className="role-line">
+              <strong>{zh ? "前沿部署工程师" : "Forward Deployed Engineer"} <b>FDE</b></strong>
+              <span><Icon name="pin"/>{zh?"杭州":"Hangzhou"}</span>
             </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="section services" id="services">
-        <div className="section-heading">
-          <div className="section-label section-reveal">
-            <span>01</span>
-            <p>{copy.servicesSection.label}<br />{copy.servicesSection.labelLocal}</p>
-          </div>
-          <div className="section-title section-reveal">
-            <p className="kicker">{copy.servicesSection.kicker}</p>
-            <h2>{copy.servicesSection.title[0]}<br />{copy.servicesSection.title[1]}</h2>
-          </div>
-        </div>
-
-        <div className="service-list">
-          {copy.services.map((service) => (
-            <a
-              className="service-card"
-              href={contactPath(locale, { kind: "service", id: service.id })}
-              onClick={(event) => selectContact(event, { kind: "service", id: service.id })}
-              key={service.id}
-              aria-label={`${copy.serviceAria}: ${service.title}`}
-            >
-              <div className="service-number">{service.number}</div>
-              <div className="service-main">
-                <p className="service-type">{service.tag}</p>
-                <h3>{service.title}</h3>
-                <p>{service.description}</p>
-              </div>
-              <ul>
-                {service.items.map((item, index) => <li key={index}>{item}</li>)}
-              </ul>
-              <span className="card-arrow" aria-hidden="true">
-                <span className="card-arrow-glyph">↗</span>
-              </span>
-            </a>
-          ))}
-        </div>
-      </section>
-
-      <section className="capability-section">
-        <div className="capability-intro section-reveal">
-          <div className="section-label dark-label">
-            <span>02</span>
-            <p>{copy.capabilitiesSection.label}<br />{copy.capabilitiesSection.labelLocal}</p>
-          </div>
-          <h2>{copy.capabilitiesSection.title.map((line) => <span key={line}>{line}<br /></span>)}</h2>
-          <p>{copy.capabilitiesSection.intro}</p>
-        </div>
-        <div className="capability-grid">
-          {copy.capabilities.map((capability) => (
-            <article className="capability-card" key={capability.id}>
-              <span>{capability.number}</span>
-              <div className="capability-dot" aria-hidden="true" />
-              <h3>{capability.title}</h3>
-              <p>{capability.description}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="section partners" id="partners" aria-labelledby="partners-title">
-        <div className="section-heading partner-heading">
-          <div className="section-label section-reveal">
-            <span>03</span>
-            <p>{copy.partners.label}<br />{copy.partners.labelLocal}</p>
-          </div>
-          <div className="section-title section-reveal">
-            <p className="kicker">{copy.partners.kicker}</p>
-            <h2 id="partners-title">{copy.partners.title[0]}<br />{copy.partners.title[1]}</h2>
-            <p className="partner-intro">{copy.partners.intro}</p>
-          </div>
-        </div>
-        <div className="partner-marquee-toolbar">
-          <button
-            className="partner-marquee-toggle"
-            type="button"
-            aria-controls="experience-ribbon-stack"
-            aria-pressed={isPartnerMarqueePaused}
-            onClick={() => setIsPartnerMarqueePaused((paused) => !paused)}
-          >
-            {copy.partners.pauseMotion}
-          </button>
-        </div>
-        <div className="partner-marquee-shell">
-          <div
-            className={`partner-marquee${isPartnerMarqueePaused ? " is-paused" : ""}`}
-            aria-label={copy.partners.aria}
-            role="group"
-          >
-            <div className="partner-ribbon-stack" id="experience-ribbon-stack">
-              {copy.partners.rows.map((row, rowIndex) => (
-                <div
-                  className={`partner-ribbon-lane${rowIndex === 1 ? " partner-ribbon-lane--reverse" : ""}`}
-                  key={row.id}
-                  role="group"
-                  aria-label={row.label}
-                >
-                  <div className="partner-ribbon-track">
-                    {[0, 1].map((groupIndex) => (
-                      <ul
-                        className="partner-ribbon-group"
-                        aria-hidden={groupIndex === 1 ? true : undefined}
-                        inert={groupIndex === 1 ? true : undefined}
-                        key={groupIndex}
-                      >
-                        {row.items.map((tile) => (
-                          <li className="partner-ribbon-item" key={tile.id}>
-                            <PartnerRibbonTile tile={tile} />
-                          </li>
-                        ))}
-                      </ul>
-                    ))}
-                  </div>
-                </div>
-              ))}
+            <p>{zh ? "我用 Java、Python 和 AI Agent 开发企业应用。独立开发并上线了供应链、CRM 和台球赛事系统。" : "I build practical tools with Java, Python and AI agents. I independently shipped a supply chain system, a CRM and a billiards platform."}</p>
+            <div className="intro-actions">
+              <a className="fy-action strong" href="#featured-work">{zh?"查看项目":"View projects"}<Icon name="down"/></a>
+              <a className="fy-action" href="/fengyu-fde.pdf" download><Icon name="download"/>{zh?"下载简历":"CV (中文)"}</a>
             </div>
           </div>
         </div>
-        <div className="partner-wall-footer">
-          {partnerFooterTiles.map((tile) => tile.kind === "cta" ? (
-            <a className="brand-tile brand-tile--cta" href="#contact" key={tile.id}>
-              <PartnerTileContent tile={tile} />
-            </a>
-          ) : (
-            <article className={`brand-tile brand-tile--${tile.kind}`} key={tile.id}>
-              <PartnerTileContent tile={tile} />
-            </article>
-          ))}
-        </div>
       </section>
+
+      <SelectedWork locale={locale}/>
+      <Experience locale={locale}/>
 
       <section className="section case-study" id="case-study" aria-labelledby="case-study-title">
-        <div className="section-heading case-heading">
-          <div className="section-label section-reveal">
-            <span>04</span>
-            <p>{copy.caseStudy.label}<br />{copy.caseStudy.labelLocal}</p>
-          </div>
-          <div className="section-title section-reveal">
-            <p className="kicker">{copy.caseStudy.kicker}</p>
-            <h2 id="case-study-title">{copy.caseStudy.title[0]}<br />{copy.caseStudy.title[1]}</h2>
-            <p className="case-intro">{copy.caseStudy.intro}</p>
-          </div>
-        </div>
-
+        <h2 id="case-study-title">{zh?"往期项目":"Project archive"}</h2>
         <div
           className="case-carousel section-reveal"
           role="region"
@@ -893,6 +607,8 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
             {copy.caseStudy.projects.map((project, index) => (
               <button
                 className="case-index-button"
+                onKeyDown={(event) => handleCaseCarouselKeyDown(event, index)}
+                aria-keyshortcuts="ArrowLeft ArrowRight Home End"
                 type="button"
                 data-active={index === activeCaseIndex ? "true" : "false"}
                 aria-pressed={index === activeCaseIndex}
@@ -930,6 +646,7 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
                     aria-roledescription="slide"
                     aria-label={`${index + 1} / ${caseCount}: ${project.title}`}
                     aria-hidden={index !== activeCaseIndex}
+                    inert={index !== activeCaseIndex}
                   >
                   <figure className="system-case-media">
                     <div className="system-case-media-meta">
@@ -945,7 +662,7 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
                         alt={project.imageAlt}
                         width={project.imageWidth}
                         height={project.imageHeight}
-                        loading={index === 0 ? "eager" : "lazy"}
+                        loading="lazy"
                         decoding="async"
                       />
                     </div>
@@ -968,6 +685,8 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
                     <h3>{project.title}</h3>
                     <p className="system-case-summary">{project.summary}</p>
 
+                    <details className="case-further" onToggle={refreshScrollLayout}>
+                      <summary>{zh?"技术细节与职责":"Engineering and role"}</summary>
                     <dl className="system-case-facts">
                       {project.facts.map((fact) => (
                         <div key={fact.id}>
@@ -987,6 +706,7 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
                       {project.tags.map((tag) => <li key={tag}>{tag}</li>)}
                     </ul>
 
+                    </details>
                     <div className="system-case-actions">
                       <a
                         className="system-case-detail-link"
@@ -1019,45 +739,136 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
         <p className="case-disclosure section-reveal">{copy.caseStudy.disclosure}</p>
       </section>
 
-      <section className="section process" id="process">
-        <div className="section-heading compact">
-          <div className="section-label section-reveal"><span>05</span><p>{copy.process.label}<br />{copy.process.labelLocal}</p></div>
-          <div className="section-title section-reveal"><p className="kicker">{copy.process.kicker}</p><h2>{copy.process.title[0]}<br />{copy.process.title[1]}</h2></div>
-        </div>
-        <ol className="steps">
-          {copy.process.steps.map((step) => (
-            <li className="section-reveal" key={step.id}>
-              <span className="step-number">{step.number}</span><span className="step-tag">{step.tag}</span>
-              <div><h3>{step.title}</h3><p>{step.description}</p></div>
-            </li>
-          ))}
-        </ol>
-      </section>
-
       <section className="about" id="about">
-        <p className="about-mark" aria-hidden="true">风雨</p>
-        <div className="about-copy section-reveal">
-          <h2 className="sr-only">{copy.about.labelLocal}</h2>
-          <div className="section-label blue-label"><span>06</span><p>{copy.about.label}<br />{copy.about.labelLocal}</p></div>
-          <blockquote>{copy.about.quote}</blockquote>
-          <p>{copy.about.body}</p>
+        <div className="about-copy">
+          <h2>{zh?"关于我":"About me"}</h2>
+          <p>{zh?"我是风雨，前沿部署工程师。我的工作是把业务难题拆成可验证的步骤，再把模型接入团队每天使用的系统。比如在制造业助手里，查设备手册要能定位原文，查库存则要从仓储系统取数。两种问题出现在同一个对话框里，背后的数据来源各不相同。":"I’m Fengyu, a forward deployed engineer. In my manufacturing assistant, looking up a machine manual calls for a source citation. A stock check needs fresh data from the warehouse. My work is to make both answers easy to get from one conversation."}</p>
         </div>
+        <details className="cooperation" onToggle={refreshScrollLayout}>
+          <summary>{zh?"聊聊合作方式与交付范围":"Services and collaboration"}</summary>
+          <section className="ticker" aria-label={copy.ticker.aria}>
+            <div className="ticker-track">
+              {[0, 1, 2].map((group) => (
+                <div className="ticker-group" key={group} aria-hidden={group > 0}>
+                  {copy.ticker.items.map((item, index) => (
+                    <span className="ticker-item" key={`${group}-${index}`}>
+                      <span>{item}</span>
+                      <i aria-hidden="true" />
+                    </span>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="section services" id="services">
+            <h3>{zh?"开发服务":"Services"}</h3>
+            <div className="service-list">
+              {copy.services.map((service) => (
+                <a
+                  className="service-card"
+                  href={contactPath(locale, { kind: "service", id: service.id })}
+                  onClick={(event) => selectContact(event, { kind: "service", id: service.id })}
+                  key={service.id}
+                  aria-label={`${copy.serviceAria}: ${service.title}`}
+                >
+                  <div className="service-number">{service.number}</div>
+                  <div className="service-main">
+                    <p className="service-type">{service.tag}</p>
+                    <h3>{service.title}</h3>
+                    <p>{service.description}</p>
+                  </div>
+                  <ul>
+                    {service.items.map((item, index) => <li key={index}>{item}</li>)}
+                  </ul>
+                  <span className="card-arrow" aria-hidden="true">
+                    <span className="card-arrow-glyph">↗</span>
+                  </span>
+                </a>
+              ))}
+            </div>
+          </section>
+
+          <section className="section partners" id="partners" aria-labelledby="partners-title">
+            <h3 id="partners-title">{copy.partners.labelLocal}</h3>
+            <p className="partner-intro">{copy.partners.intro}</p>
+            <div className="partner-marquee-toolbar">
+              <button
+                className="partner-marquee-toggle"
+                type="button"
+                aria-controls="experience-ribbon-stack"
+                aria-pressed={isPartnerMarqueePaused}
+                onClick={() => setIsPartnerMarqueePaused((paused) => !paused)}
+              >
+                {copy.partners.pauseMotion}
+              </button>
+            </div>
+            <div className="partner-marquee-shell">
+              <div
+                className={`partner-marquee${isPartnerMarqueePaused ? " is-paused" : ""}`}
+                aria-label={copy.partners.aria}
+                role="group"
+              >
+                <div className="partner-ribbon-stack" id="experience-ribbon-stack">
+                  {copy.partners.rows.map((row, rowIndex) => (
+                    <div
+                      className={`partner-ribbon-lane${rowIndex === 1 ? " partner-ribbon-lane--reverse" : ""}`}
+                      key={row.id}
+                      role="group"
+                      aria-label={row.label}
+                    >
+                      <div className="partner-ribbon-track">
+                        {[0, 1].map((groupIndex) => (
+                          <ul
+                            className="partner-ribbon-group"
+                            aria-hidden={groupIndex === 1 ? true : undefined}
+                            inert={groupIndex === 1 ? true : undefined}
+                            key={groupIndex}
+                          >
+                            {row.items.map((tile) => (
+                              <li className="partner-ribbon-item" key={tile.id}>
+                                <PartnerRibbonTile tile={tile} />
+                              </li>
+                            ))}
+                          </ul>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <div className="partner-wall-footer">
+              {partnerFooterTiles.map((tile) => tile.kind === "cta" ? (
+                <a className="brand-tile brand-tile--cta" href="#contact" key={tile.id}>
+                  <PartnerTileContent tile={tile} />
+                </a>
+              ) : (
+                <article className={`brand-tile brand-tile--${tile.kind}`} key={tile.id}>
+                  <PartnerTileContent tile={tile} />
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <section className="section process" id="process">
+            <h3>{zh?"合作方式":"How I work"}</h3>
+            <ol className="steps">
+              {copy.process.steps.map((step) => (
+                <li className="section-reveal" key={step.id}>
+                  <span className="step-number">{step.number}</span><span className="step-tag">{step.tag}</span>
+                  <div><h3>{step.title}</h3><p>{step.description}</p></div>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+        </details>
       </section>
 
       <section className="section fde-learning" id="fde-learning" aria-labelledby="fde-learning-title">
-        <div className="section-heading fde-learning-heading">
-          <div className="section-label section-reveal">
-            <span>07</span>
-            <p>{copy.fdeLearning.label}<br />{copy.fdeLearning.labelLocal}</p>
-          </div>
-          <div className="section-title section-reveal">
-            <p className="kicker">{copy.fdeLearning.kicker}</p>
-            <h2 id="fde-learning-title">{copy.fdeLearning.title[0]}<br />{copy.fdeLearning.title[1]}</h2>
-            <p className="fde-learning-intro">{copy.fdeLearning.intro}</p>
-
-          </div>
-        </div>
-
+        <h2 id="fde-learning-title">{zh?"FDE 教程":"FDE field guide"}</h2>
+        <p className="fde-learning-intro">{zh?"我把从理解业务到上线验收的过程写成了一套中文教程，包含 3 个递进式项目和可复用的交付模板。":"My Chinese-language guide to field engineering, with three hands-on projects and reusable templates for discovery, evaluation and delivery."}</p>
             <div className="fde-learning-actions">
               <a
                 className="fde-learning-link fde-learning-link--primary"
@@ -1124,15 +935,10 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
       </section>
 
       <section className="contact" id="contact">
-        <div className="cursor-glow" aria-hidden="true" />
-        <div className="contact-head section-reveal">
-          <div className="section-label dark-label"><span>08</span><p>{copy.contact.label}<br />{copy.contact.labelLocal}</p></div>
-          <p className="contact-status"><span /> {copy.contact.status}</p>
-        </div>
-        <h2 className="section-reveal" id="contact-title" tabIndex={-1}>{copy.contact.titleStart}<br /><em>{copy.contact.titleEnd}</em></h2>
+        <h2 id="contact-title" tabIndex={-1}>{zh?"联系我":"Get in touch"}</h2>
         <div className="contact-bottom section-reveal">
           <div className="contact-copy">
-            <p>{copy.contact.body}</p>
+            <p>{zh?"欢迎交流 FDE 岗位、AI 应用与项目合作。":"Get in touch about FDE roles, AI applications or project work."}</p>
             {selectedContact ? (
               <div className="contact-context" role="status" aria-live="polite">
                 <span>{copy.contact.contextLabel}: <strong>{selectedContact.title}</strong></span>
@@ -1145,18 +951,21 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
             </details>
             <div className="contact-email-list" aria-label={copy.contact.emailListLabel}>
               {contactEmails.map(({ label, address }) => (
+                <div className="email-row" key={address}>
                 <a
                   className="contact-email"
                   href={`mailto:${address}?subject=${encodeURIComponent(copy.contact.mailSubject)}&body=${encodeURIComponent(collaborationBrief)}`}
-                  key={address}
                   aria-label={`${copy.contact.emailAria} ${address} (${label})`}
                 >
                   <span className="contact-email-label">{label}</span><strong>{address}</strong><span className="contact-email-arrow" aria-hidden="true">↗</span>
                 </a>
+                <EmailCopy address={address} locale={locale}/>
+                </div>
               ))}
             </div>
           </div>
           <div className="contact-actions">
+            <details className="qr-disclosure"><summary>{zh?"微信联系":"WeChat"}</summary>
             <figure className="contact-wechat">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -1174,6 +983,7 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
                 <p>{copy.contact.wechatNote}</p>
               </figcaption>
             </figure>
+            </details>
             <button className="contact-link" type="button" onClick={copyCollaborationBrief} disabled={copyState === "copying"}>
               <span>{copyState === "copied" ? copy.contact.copyDone : copyState === "failed" ? copy.contact.copyFailed : copyState === "copying" ? copy.contact.copyWorking : copy.contact.copyIdle}</span>
               <span className="contact-action-code" aria-hidden="true">{copyState === "copied" ? copy.contact.copyCodeDone : copyState === "failed" ? copy.contact.copyCodeFailed : copyState === "copying" ? copy.contact.copyCodeWorking : copy.contact.copyCodeIdle}</span>
@@ -1184,8 +994,8 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
       </section>
 
       <footer>
-        <p>风雨® — FORWARD DEPLOYED ENGINEER</p>
-        <p>{copy.footer.tagline}</p>
+        <p>© 2026 风雨</p>
+        <a href="mailto:837911722@qq.com">837911722@qq.com</a>
         <div className="footer-links">
           <a href={GITHUB_PROFILE_URL} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           <a href="#top">{copy.footer.backToTop}</a>

@@ -105,9 +105,9 @@ test("GitHub Pages output contains pre-rendered portfolio content", async () => 
     read("dist-github-pages/en/index.html"),
   ]);
 
-  assert.match(html, /把业务难题/);
+  assert.match(html, /你好，我是/);
   assert.match(html, /id="services"/);
-  assert.match(html, /class="capability-section"/);
+  assert.match(html, /id="experience"/);
   assert.match(html, /id="partners"/);
   const partnerHtml = sectionById(html, "partners");
   const englishPartnerHtml = sectionById(englishHtml, "partners");

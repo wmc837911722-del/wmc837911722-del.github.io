@@ -26,13 +26,11 @@ test("service card hover keeps the control inside its grid cell", () => {
   );
 });
 
-test("hero reveal clipping keeps CJK punctuation fully visible", () => {
-  const wrapperRule = css.match(/\.hero-line-wrap\s*\{([^}]*)\}/)?.[1];
-
-  assert.ok(wrapperRule, "expected a clipping wrapper for the hero reveal");
-  assert.match(wrapperRule, /overflow:\s*hidden/);
-  assert.match(wrapperRule, /padding:\s*0\s+\.12em\s+\.16em\s+0/);
-  assert.match(wrapperRule, /margin:\s*0\s+-\.12em\s+-\.16em\s+0/);
+test("the greeting uses local display fonts and has a mobile size", () => {
+  const portfolio = readFileSync(new URL("../app/portfolio.css", import.meta.url), "utf8");
+  assert.match(portfolio, /sign\.woff2/);
+  assert.match(portfolio, /ink\.woff2/);
+  assert.match(portfolio, /@media\s*\(max-width:\s*750px\)[\s\S]*?h1\.hello/);
 });
 
 test("contact CTA performs an action instead of linking back to the top", () => {
@@ -69,8 +67,8 @@ test("FDE learning guide is a semantic, ordered section between about and contac
   );
   assert.match(page, /<a href="#fde-learning">\{copy\.header\.fdeLearning\}<\/a>/);
   assert.match(learning, /<h2 id="fde-learning-title">/);
-  assert.match(learning, /<span>07<\/span>/);
-  assert.match(contact, /<span>08<\/span>/);
+  assert.match(learning, /aria-labelledby="fde-learning-title"/);
+  assert.match(contact, /id="contact-title"/);
   assert.match(learning, /<dl className="fde-learning-facts section-reveal">/);
   assert.match(learning, /copy\.fdeLearning\.facts\.map\(\(fact\) => \(/);
   assert.match(learning, /<dt>\{fact\.label\}<\/dt>/);
