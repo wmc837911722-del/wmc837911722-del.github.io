@@ -92,3 +92,116 @@ test("focus, pointer and scheduled warmups respect data saving, but clicks still
     assert.equal(get.mock.callCount(), index + 1);
   }
 });
+
+const offset = 130897;
+const etag = '"edition-1"';
+const fullHeaders = { "content-length": String(pdf.length), etag };
+const rangeHeaders = {
+  "content-range": `bytes ${offset}-${pdf.length - 1}/${pdf.length}`,
+  "content-length": String(pdf.length - offset), etag,
+};
+
+function interrupted(headers = fullHeaders) {
+  let first = true;
+  return new Response(new ReadableStream({
+    pull(controller) {
+      if (!first) return controller.error(new TypeError("network lost"));
+      first = false;
+      controller.enqueue(pdf.subarray(0, offset));
+    },
+  }), { headers });
+}
+
+test("one click resumes a broken stream at the exact byte with a strong validator", async (t) => {
+  const { downloadResume, loadResume } = await loadModule("range");
+  const updates = [];
+  const get = t.mock.method(globalThis, "fetch", async (_, options) => {
+    if (!options.headers) return interrupted();
+    assert.equal(options.headers.Range, `bytes=${offset}-`);
+    assert.equal(options.headers["If-Range"], etag);
+    return new Response(pdf.subarray(offset), { status: 206, headers: rangeHeaders });
+  });
+  const result = await downloadResume((value, retry) => updates.push([value, retry]));
+  assert.ok(updates.some(([value, retry]) => value === Math.floor(offset * 100 / pdf.length) && retry));
+  assert.deepEqual(Buffer.from(await result.arrayBuffer()), pdf);
+  assert.equal(await loadResume(), result);
+  assert.equal(get.mock.callCount(), 2);
+});
+
+test("a replaced file starts from scratch and a bad range or changed entity is never spliced", async (t) => {
+  for (const [id, headers] of [["changed", { ...rangeHeaders, etag: '"edition-2"' }],
+    ["wrong", { ...rangeHeaders, "content-range": "bytes 5-8/9" }],
+    ["ignored", null]]) {
+    const { loadResume, downloadResume } = await loadModule(id);
+    const replacement = Buffer.from("%PDF-1.7\nreplacement\n%%EOF");
+    const mock = t.mock.method(globalThis, "fetch", async (_, options) => {
+      if (!options.headers) return interrupted();
+      if (headers) return new Response(pdf.subarray(offset), { status: 206, headers });
+      return new Response(replacement, { headers: { etag: '"edition-2"' } });
+    });
+    const result = downloadResume(() => {});
+    if (headers) {
+      await assert.rejects(result);
+      mock.mock.mockImplementation(async (_, options) => {
+        assert.equal(options.headers, undefined);
+        return new Response(replacement);
+      });
+      assert.equal((await loadResume()).size, replacement.length);
+    } else assert.deepEqual(Buffer.from(await (await result).arrayBuffer()), replacement);
+    mock.mock.restore();
+  }
+});
+
+test("no unvalidated range, no passive loop and only one automatic retry per click", async (t) => {
+  const { loadResume, downloadResume } = await loadModule("bounded");
+  const get = t.mock.method(globalThis, "fetch", async (_, options) => {
+    assert.equal(options.headers, undefined);
+    return interrupted({ ...fullHeaders, etag: 'W/"weak"' });
+  });
+  await assert.rejects(loadResume());
+  assert.equal(get.mock.callCount(), 1);
+  await assert.rejects(downloadResume(() => {}));
+  assert.equal(get.mock.callCount(), 3);
+});
+
+test("a connection that stops responding is retried without waiting for a second click", async (t) => {
+  const { downloadResume } = await loadModule("timeout");
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const get = t.mock.method(globalThis, "fetch", (_, { signal }) => new Promise((_, reject) => {
+    signal.addEventListener("abort", () => reject(signal.reason));
+  }));
+  const result = downloadResume(() => {});
+  get.mock.mockImplementation(async () => new Response(pdf));
+  t.mock.timers.tick(10001);
+  assert.equal((await result).size, pdf.length);
+  assert.equal(get.mock.callCount(), 2);
+});
+
+test("a second disconnection before the first range byte preserves the original offset", async (t) => {
+  const { loadResume, downloadResume } = await loadModule("twice-interrupted");
+  const ranges = [];
+  t.mock.method(globalThis, "fetch", async (_, options) => {
+    ranges.push(options.headers?.Range);
+    if (ranges.length === 1) return interrupted();
+    if (ranges.length === 2) return new Response(new ReadableStream({
+      start(controller) { controller.error(new TypeError("network lost again")); },
+    }), { status: 206, headers: rangeHeaders });
+    return new Response(pdf.subarray(offset), { status: 206, headers: rangeHeaders });
+  });
+  await assert.rejects(loadResume());
+  const result = await downloadResume(() => {});
+  assert.deepEqual(ranges, [undefined, `bytes=${offset}-`, `bytes=${offset}-`]);
+  assert.deepEqual(Buffer.from(await result.arrayBuffer()), pdf);
+});
+
+test("overlapping buttons share one save, a later click can save again", async (t) => {
+  const { downloadResume } = await loadModule("one-save");
+  const get = t.mock.method(globalThis, "fetch", async () => new Response(pdf));
+  const save = t.mock.fn();
+  const click = () => downloadResume(() => {}, save);
+  await Promise.all([click(), click()]);
+  assert.equal(save.mock.callCount(), 1);
+  await click();
+  assert.equal(save.mock.callCount(), 2);
+  assert.equal(get.mock.callCount(), 1);
+});

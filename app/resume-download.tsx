@@ -2,11 +2,25 @@
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import type { Locale } from "./site-copy";
-import { loadResume, resumePath, warmResume } from "./resume-file";
+import { downloadResume, resumePath, warmResume } from "./resume-file";
+
+function requestSave(pdf: Blob) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(pdf);
+  link.download = "Fengyu-FDE.pdf";
+  document.body.appendChild(link);
+  try {
+    link.click();
+  } finally {
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  }
+}
 
 export function ResumeDownload({ locale, primary = false, article = false }: { locale: Locale; primary?: boolean; article?: boolean }) {
   const zh = locale === "zh";
   const [state, setState] = useState<"idle" | "loading" | "sent" | "failed">("idle");
+  const [progress, setProgress] = useState({ percent: 0, retry: false });
   const mounted = useRef(false);
   useEffect(() => {
     mounted.current = true;
@@ -19,29 +33,24 @@ export function ResumeDownload({ locale, primary = false, article = false }: { l
 
   async function download(event: MouseEvent<HTMLAnchorElement>) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
-        !window.fetch || !window.AbortController || !URL.createObjectURL || !("download" in event.currentTarget)) return;
+        !window.fetch || !window.AbortController || !window.ReadableStream || !URL.createObjectURL || !("download" in event.currentTarget)) return;
     event.preventDefault();
     if (state === "loading") return;
     setState("loading");
     try {
-      const pdf = await loadResume();
+      await downloadResume((percent, retry) => {
+        if (mounted.current) setProgress({ percent, retry });
+      }, requestSave);
       if (!mounted.current) return;
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(pdf);
-      link.download = "Fengyu-FDE.pdf";
-      document.body.appendChild(link);
-      try {
-        link.click();
-      } finally {
-        link.remove();
-        window.setTimeout(() => URL.revokeObjectURL(link.href), 60000);
-      }
       setState("sent");
     } catch {
       if (mounted.current) setState("failed");
     }
   }
 
+  const loadingLabel = progress.retry
+    ? (zh ? "正在重试" : "Retrying")
+    : (zh ? "正在获取 PDF" : "Fetching PDF");
   return (
     <div className="resume-download">
       <a className={primary ? "fy-action strong" : "text-action"} href={resumePath} download
@@ -55,7 +64,8 @@ export function ResumeDownload({ locale, primary = false, article = false }: { l
         <div className="resume-help">
           <span role="status">{state === "failed"
             ? (zh ? "下载中断，可重试" : "Download interrupted. Retry")
-            : state === "loading" ? (zh ? "正在获取 PDF" : "Fetching PDF") : (zh ? "已请求保存" : "Save requested")}</span>
+            : state === "loading" ? loadingLabel : (zh ? "已请求保存" : "Save requested")}</span>
+          {state === "loading" && progress.percent > 0 && <span>{progress.percent}%</span>}
           <a href={resumePath} target="_blank" rel="noopener noreferrer">{zh ? "直接打开 PDF" : "Open PDF"}</a>
           {!article && <button type="button" onClick={() => window.print()}>{zh ? "打印简版" : "Print summary"}</button>}
         </div>
