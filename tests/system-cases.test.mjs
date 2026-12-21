@@ -44,10 +44,10 @@ const projects = [
 
 const caseSection = (html) => {
   const start = html.indexOf('id="case-study"');
-  const end = html.indexOf('id="process"', start);
+  const end = html.indexOf("</section>", start);
 
   assert.notEqual(start, -1, "expected the rendered case-study section");
-  assert.notEqual(end, -1, "expected the process section after the cases");
+  assert.notEqual(end, -1, "expected the end of the case-study section");
   return html.slice(start, end);
 };
 
@@ -83,13 +83,11 @@ test("the rendered GitHub Pages case section stays on-site", async () => {
   for (const project of projects) {
     assert.match(html, new RegExp(`data-case-id="${project.id}"`));
     assert.ok(html.includes(project.zh));
+    assert.ok(html.includes(`href="/cases/${project.id}/"`));
   }
 
   assert.equal((html.match(/data-case-id=/g) ?? []).length, projects.length);
-  assert.equal(
-    (html.match(/class="system-case-cta" href="\/\?case=[a-z0-9-]+#contact"/g) ?? []).length,
-    projects.length,
-  );
+  assert.doesNotMatch(html, /[?&](case|service)=|system-case-cta|类似需求|聊聊合作/);
   assert.equal((html.match(/>项目主导者</g) ?? []).length, 4);
   assert.match(html, />独立全栈开发</);
   assert.match(html, />独立开发</);
@@ -97,4 +95,14 @@ test("the rendered GitHub Pages case section stays on-site", async () => {
   assert.doesNotMatch(html, /\bsrc="https?:\/\//i);
   assert.doesNotMatch(html, /href="https?:\/\//i);
   assert.doesNotMatch(html, /cs-wude\.github\.io|github\.com\/CS-wude|wude-case-details/i);
+});
+
+test("every case page offers recruiting contact and a route back to the archive", async () => {
+  for (const { id } of projects) {
+    const html = await read(`dist-github-pages/cases/${id}/index.html`);
+    assert.equal((html.match(/<a [^>]*href="\/#contact"/g) ?? []).length, 2, id);
+    assert.equal((html.match(/沟通 FDE 岗位/g) ?? []).length, 2, id);
+    assert.match(html, /href="\/#case-study"/);
+    assert.doesNotMatch(html, /[?&](case|service)=|类似项目|合作方式|其他项目报价|AI 项目合作/);
+  }
 });

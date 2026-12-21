@@ -9,44 +9,22 @@ const copy = readFileSync(new URL("../app/site-copy.ts", import.meta.url), "utf8
 const seo = readFileSync(new URL("../app/seo.ts", import.meta.url), "utf8");
 const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
 
-test("service cards are real links to the contact section", () => {
-  assert.match(page, /<a\s+className="service-card"\s+href=\{contactPath\(locale, \{ kind: "service", id: service\.id \}\)\}/);
-  assert.doesNotMatch(page, /<article\s+className="service-card"/);
+test("the new hero and direct case links replace the sales funnel", () => {
+  assert.doesNotMatch(page, /contactPath|service-card|contact-brief|className="cooperation"|partner-ribbon/);
+  assert.doesNotMatch(css, /\.service-card|\.partner-ribbon|\.ticker-group/);
+  assert.match(page, /<ResumeDownload locale=\{locale\} primary/);
+  assert.match(page, /<Reach locale=\{locale\}/);
 });
-
-test("service card hover keeps the control inside its grid cell", () => {
-  const controlHoverRule = css.match(
-    /\.service-card:hover\s+\.card-arrow\s*\{([^}]*)\}/,
-  )?.[1];
-
-  assert.ok(controlHoverRule, "expected a hover rule for the arrow control");
-  assert.doesNotMatch(controlHoverRule, /transform\s*:/);
-  assert.match(
-    css,
-    /\.service-card:hover\s+\.card-arrow-glyph\s*\{[^}]*transform\s*:/,
-  );
-});
-
 test("the greeting uses local display fonts and has a mobile size", () => {
   assert.match(portfolio, /sign\.woff2/);
   assert.match(portfolio, /ink\.woff2/);
   assert.match(portfolio, /@media\s*\(max-width:\s*750px\)[\s\S]*?h1\.hello/);
 });
 
-test("contact CTA performs an action instead of linking back to the top", () => {
-  assert.match(page, /<button\s+className="contact-link"/);
-  assert.doesNotMatch(page, /className="contact-link"\s+href="#top"/);
-});
-
 test("contact section exposes both direct email links", () => {
   assert.match(page, /address: "837911722@qq\.com"/);
   assert.match(page, /address: "wmc837911722@gmail\.com"/);
   assert.match(page, /href={`mailto:\$\{address\}\?subject=/);
-});
-
-test("non-interactive capability and process rows do not mimic buttons", () => {
-  assert.doesNotMatch(css, /\.capability-card:hover\s*\{/);
-  assert.doesNotMatch(css, /\.steps\s+li:hover\s*\{/);
 });
 
 test("FDE learning guide is a semantic, ordered section between about and contact", () => {
@@ -126,7 +104,7 @@ test("FDE learning guide exposes two accurate, safe and responsive external acti
 test("all seven cases are complete on-site with explicit, safe actions", () => {
   assert.match(page, /<a href="#case-study">\{copy\.header\.caseStudy\}<\/a>/);
   assert.match(page, /id="case-study"/);
-  assert.match(page, /onClick=\{\(event\) => selectContact\(event, \{ kind: "case", id: project\.id \}\)\}/);
+  assert.match(page, /href=\{casePath\(project.id\)\}/);
   for (const title of [
     "室内设计 AI 出图与工作流平台",
     "电商选品与内容自动化 Agent",
@@ -164,92 +142,4 @@ test("language and theme controls are accessible buttons with 44px targets", () 
   assert.match(page, /fengyu:theme:v1/);
   assert.match(css, /\.preference-control\s*\{[^}]*min-width:\s*44px[^}]*min-height:\s*44px/s);
   assert.match(css, /html\[data-theme="light"\]/);
-});
-
-test("anonymized project experience keeps the three-row marquee accessible", () => {
-  assert.match(page, /id="partners"/);
-  assert.match(page, /const \[isPartnerMarqueePaused, setIsPartnerMarqueePaused\] = useState\(false\)/);
-  assert.doesNotMatch(page, /featuredPartnerTiles|tile\.kind === "brand"/);
-  assert.match(page, /className="partner-marquee-shell"/);
-  assert.match(page, /className=\{`partner-marquee\$\{isPartnerMarqueePaused \? " is-paused" : ""\}`\}/);
-  assert.match(page, /className="partner-ribbon-stack"/);
-  assert.match(page, /id="experience-ribbon-stack"/);
-  assert.match(page, /copy\.partners\.rows\.map\(\(row, rowIndex\) => \(/);
-  assert.match(page, /rowIndex === 1 \? " partner-ribbon-lane--reverse" : ""/);
-  assert.match(page, /role="group"/);
-  assert.match(page, /aria-label=\{row\.label\}/);
-  assert.doesNotMatch(page, /aria-hidden=\{rowIndex > 0/);
-  assert.doesNotMatch(page, /inert=\{rowIndex > 0/);
-  assert.match(page, /\{\[0, 1\]\.map\(\(groupIndex\) => \(/);
-  assert.match(page, /aria-hidden=\{groupIndex === 1 \? true : undefined\}/);
-  assert.match(page, /inert=\{groupIndex === 1 \? true : undefined\}/);
-  assert.match(page, /row\.items\.map\(\(tile\) => \(/);
-  assert.match(page, /className="partner-ribbon-item"/);
-  assert.match(page, /<PartnerRibbonTile tile=\{tile\} \/>/);
-  assert.match(page, /className="partner-ribbon-tile"/);
-  assert.match(page, /className="partner-ribbon-mark">\{tile\.mark\}<\/strong>/);
-  assert.match(page, /className="partner-ribbon-name">\{tile\.name\}<\/span>/);
-  assert.match(page, /className="sr-only">\{tile\.note\}<\/span>/);
-  assert.doesNotMatch(page, /copy\.partners\.ribbons|tile\.logoSrc|tile\.logoAlt/);
-  assert.doesNotMatch(page, /partner-ribbon-(?:logo|strip|strip-item|item--featured)/);
-  assert.match(page, /className="partner-marquee-toggle"/);
-  assert.match(page, /type="button"/);
-  assert.match(page, /aria-controls="experience-ribbon-stack"/);
-  assert.match(page, /aria-pressed=\{isPartnerMarqueePaused\}/);
-  assert.match(page, /setIsPartnerMarqueePaused\(\(paused\) => !paused\)/);
-  assert.match(page, />\s*\{copy\.partners\.pauseMotion\}\s*<\/button>/);
-  assert.doesNotMatch(page, /copy\.partners\.resumeMotion/);
-  assert.match(page, /className="partner-wall-footer"/);
-  assert.doesNotMatch(copy, /\bwude\b|WUDE 项目团队|WUDE project team/i);
-  assert.match(copy, /未经相关权利方事先书面许可/);
-  assert.match(copy, /不指向或暗示任何特定企业/);
-  assert.match(copy, /不代表任何企业.*推荐或背书/);
-  assert.match(copy, /prior written permission/i);
-  assert.match(copy, /does not identify or imply any specific organization/i);
-  assert.match(copy, /does not represent any organization.*endorsement.*recommendation/i);
-  assert.doesNotMatch(copy, /宁波复能稀土新材料股份有限公司|温州橙绘科技有限公司|\/brands\/partner-ribbons/i);
-  assert.doesNotMatch(copy, /星洋智慧|starocean(?:wisdom)?|VISUAL PLACEHOLDER|纯视觉占位/i);
-  assert.match(page, /brand-tile--cta/);
-  assert.match(css, /\.partner-marquee\s*\{[^}]*overflow:\s*(?:hidden|clip)/s);
-  assert.match(css, /\.partner-ribbon-stack\s*\{[^}]*(?:gap|row-gap):\s*21px/s);
-  assert.match(css, /\.partner-ribbon-lane\s*\{(?=[^}]*height:\s*63px)(?=[^}]*overflow:\s*(?:hidden|clip))[^}]*\}/s);
-  assert.match(css, /\.partner-ribbon-track\s*\{(?=[^}]*min-width:\s*200%)(?=[^}]*display:\s*flex)(?=[^}]*width:\s*max-content)[^}]*\}/s);
-  assert.match(css, /\.partner-ribbon-group\s*\{(?=[^}]*flex:\s*0\s+0\s+50%)(?=[^}]*min-width:\s*max-content)[^}]*\}/s);
-  assert.match(css, /\.partner-ribbon-item\s*\{(?=[^}]*flex:\s*0\s+0)(?=[^}]*height:\s*63px)[^}]*\}/s);
-  assert.doesNotMatch(css, /\.partner-ribbon-(?:logo|strip|strip-item|item--featured)/);
-  assert.match(css, /\.partner-ribbon-track\s*\{[^}]*animation:\s*partner-ribbon-right\s+30s\s+linear\s+infinite/s);
-  assert.match(css, /\.partner-ribbon-lane--reverse\s+\.partner-ribbon-track\s*\{[^}]*animation-name:\s*partner-ribbon-left/s);
-  assert.match(css, /@keyframes partner-ribbon-left\s*\{[\s\S]*translate3d\(-50%,\s*0,\s*0\)/);
-  assert.match(css, /@keyframes partner-ribbon-right\s*\{[\s\S]*from\s*\{[^}]*translate3d\(-50%,\s*0,\s*0\)[^}]*\}[\s\S]*to\s*\{[^}]*translate3d\(0,\s*0,\s*0\)/);
-  assert.match(css, /\.partner-marquee\.is-paused\s+\.partner-ribbon-track\s*\{[^}]*animation-play-state:\s*paused/s);
-  assert.match(css, /\.partner-marquee:hover\s+\.partner-ribbon-track\s*\{[^}]*animation-play-state:\s*paused/s);
-  assert.match(css, /\.partner-marquee-toggle\s*\{[^}]*min-width:\s*44px[^}]*min-height:\s*44px/s);
-  assert.match(
-    css,
-    /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.partner-ribbon-track\s*\{[^}]*animation:\s*none\s*!important[^}]*transform:\s*none\s*!important/s,
-  );
-  assert.match(
-    css,
-    /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.partner-ribbon-lane\s*\{[^}]*overflow-x:\s*auto/s,
-  );
-  assert.match(
-    css,
-    /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.partner-ribbon-track\s*\{[^}]*min-width:\s*max-content/s,
-  );
-  assert.match(
-    css,
-    /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.partner-ribbon-group\s*\{[^}]*flex:\s*none/s,
-  );
-  assert.match(
-    css,
-    /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.partner-ribbon-group\[aria-hidden="true"\][^}]*\{[^}]*display:\s*none/s,
-  );
-  assert.doesNotMatch(
-    css,
-    /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.partner-ribbon-lane\[aria-hidden="true"\]/s,
-  );
-  assert.doesNotMatch(
-    css,
-    /\.(?:partner-marquee|partner-ribbon-track|partner-ribbon-group|partner-ribbon-lane)[^{]*\{[^}]*width:\s*100vw/s,
-  );
 });

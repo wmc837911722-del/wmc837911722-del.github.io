@@ -1,7 +1,6 @@
-import { siteCopy, type Locale } from "./site-copy";
+import type { Locale } from "./site-copy";
 import { noteForProject, notePath } from "./field-notes/catalog";
 import { getCaseNarrative } from "./case-narratives";
-import { contactPath } from "./contact-context";
 import "./case-narratives.css";
 import {
   GITHUB_PROFILE_URL,
@@ -17,7 +16,7 @@ type CaseDetailProps = {
 };
 
 export default function CaseDetail({ caseId, locale = "zh" }: CaseDetailProps) {
-  const copy = siteCopy[locale];
+  const home = localePaths[locale];
   const project = getProject(locale, caseId);
   const structuredData = caseStructuredData(locale, caseId);
   const narrative = getCaseNarrative(locale, caseId);
@@ -29,7 +28,7 @@ export default function CaseDetail({ caseId, locale = "zh" }: CaseDetailProps) {
     ? {
         home: "返回风雨首页",
         cases: "项目案例",
-        contact: "沟通类似项目",
+        contact: "沟通 FDE 岗位",
         breadcrumbHome: "首页",
         eyebrow: "AI 项目案例",
         purpose: "项目用途",
@@ -38,13 +37,13 @@ export default function CaseDetail({ caseId, locale = "zh" }: CaseDetailProps) {
         technology: "技术标签",
         disclosure: "披露说明",
         disclosureBody:
-          "案例中的交付范围与系统信息依据实际项目资料及获准公开内容整理。为保护合作方，客户敏感资料、团队成员信息与未经核验的结果不在本站披露。",
-        moreCases: "查看首页中的其他案例",
+          "本页仅展示我在项目中的职责与可公开的系统设计。客户资料、团队成员信息和内部业务明细均已省略。",
+        moreCases: "查看其他项目",
       }
     : {
         home: "Back to Fengyu home",
         cases: "Case studies",
-        contact: "Discuss a similar project",
+        contact: "Discuss an FDE role",
         breadcrumbHome: "Home",
         eyebrow: "AI CASE STUDY",
         purpose: "Purpose",
@@ -53,8 +52,8 @@ export default function CaseDetail({ caseId, locale = "zh" }: CaseDetailProps) {
         technology: "Technology",
         disclosure: "Disclosure",
         disclosureBody:
-          "Delivery scope and system details are based on documented project material and content approved for public release. Client-sensitive material, team details and unverified outcomes remain confidential.",
-        moreCases: "Explore the other case studies",
+          "This case describes my responsibilities and the parts of the system I can share publicly. Client records, team identities and internal business data remain private.",
+        moreCases: "More projects",
       };
 
   return (
@@ -65,12 +64,12 @@ export default function CaseDetail({ caseId, locale = "zh" }: CaseDetailProps) {
       />
 
       <header className="case-detail-header">
-        <a className="wordmark" href={localePaths[locale]} aria-label={labels.home}>
-          {locale === "zh" ? "风雨" : "FENGYU"}<span>®</span>
+        <a className="wordmark" href={home} aria-label={labels.home}>
+          {locale === "zh" ? "风雨" : "FENGYU"}
         </a>
         <nav aria-label={labels.cases}>
-          <a href={`${localePaths[locale]}#case-study`}>{labels.moreCases}</a>
-          <a className="nav-cta" href={contactPath(locale, { kind: "case", id: project.id })}>
+          <a href={`${home}#case-study`}>{labels.moreCases}</a>
+          <a className="nav-cta" href={`${home}#contact`}>
             {labels.contact}<span aria-hidden="true">→</span>
           </a>
         </nav>
@@ -78,9 +77,9 @@ export default function CaseDetail({ caseId, locale = "zh" }: CaseDetailProps) {
 
       <article className="case-detail-article" aria-labelledby="case-detail-title">
         <nav className="case-detail-breadcrumb" aria-label={labels.cases}>
-          <a href={localePaths[locale]}>{labels.breadcrumbHome}</a>
+          <a href={home}>{labels.breadcrumbHome}</a>
           <span aria-hidden="true">/</span>
-          <a href={`${localePaths[locale]}#case-study`}>{labels.cases}</a>
+          <a href={`${home}#case-study`}>{labels.cases}</a>
           <span aria-hidden="true">/</span>
           <span aria-current="page">{project.title}</span>
         </nav>
@@ -211,10 +210,10 @@ export default function CaseDetail({ caseId, locale = "zh" }: CaseDetailProps) {
             {project.tags.map((tag) => <li key={tag}>{tag}</li>)}
           </ul>
           <div className="case-detail-actions">
-            <a className="primary-button" href={contactPath(locale, { kind: "case", id: project.id })}>
+            <a className="primary-button" href={`${home}#contact`}>
               <span>{labels.contact}</span><span aria-hidden="true">↗</span>
             </a>
-            <a className="case-detail-secondary-button" href={`${localePaths[locale]}#case-study`}>
+            <a className="case-detail-secondary-button" href={`${home}#case-study`}>
               <span>{labels.moreCases}</span><span aria-hidden="true">←</span>
             </a>
           </div>
@@ -222,8 +221,8 @@ export default function CaseDetail({ caseId, locale = "zh" }: CaseDetailProps) {
       </article>
 
       <footer>
-        <p>风雨® — FORWARD DEPLOYED ENGINEER</p>
-        <p>{copy.footer.tagline}</p>
+        <p>{locale === "zh" ? "风雨 · 杭州" : "Fengyu · Hangzhou"}</p>
+        <p>Forward Deployed Engineer</p>
         <a href={GITHUB_PROFILE_URL} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </footer>
     </main>

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import test from "node:test";
+import ts from "typescript";
 
 const projectRoot = new URL("../", import.meta.url);
 const primaryOrigin = "https://wmc837911722-del.github.io";
@@ -10,39 +11,37 @@ const fdeLearningUrl = `${primaryOrigin}/fde-learning/`;
 const fdeLearningRepository = `${githubProfile}/fde-learning`;
 const fdeLearningResourceId = `${fdeLearningRepository}#learning-resource`;
 
+const { outputText } = ts.transpileModule(await readFile(new URL("app/site-copy.ts", projectRoot), "utf8"), {
+  compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+});
+const { siteCopy } = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`);
+
 const rootPages = {
   zh: {
     outputPath: "index.html",
     route: "/",
     lang: "zh-CN",
-    title: "风雨｜FDE · AI 产品落地与系统交付",
-    description:
-      "风雨，前沿部署工程师。帮助团队判断值得做的 AI 场景，完成原型验证、系统集成与生产上线，把业务问题变成可运行的产品。",
+    ...siteCopy.zh.seo,
     canonical: primaryRoot,
     alternates: {
       "zh-CN": primaryRoot,
       en: `${primaryOrigin}/en/`,
       "x-default": primaryRoot,
     },
-    visibleMarkers: ["你好，我是", "AI 场景诊断与路线设计"],
+    visibleMarkers: ["前沿部署工程师", "工业合规知识平台", "工作经历"],
   },
   en: {
     outputPath: "en/index.html",
     route: "/en/",
     lang: "en",
-    title: "Fengyu | FDE for AI Product Delivery",
-    description:
-      "Fengyu is a Forward Deployed Engineer helping teams identify AI use cases worth building, validate them with working prototypes, integrate systems, and ship reliable products.",
+    ...siteCopy.en.seo,
     canonical: `${primaryOrigin}/en/`,
     alternates: {
       "zh-CN": primaryRoot,
       en: `${primaryOrigin}/en/`,
       "x-default": primaryRoot,
     },
-    visibleMarkers: [
-      "Forward Deployed Engineer",
-      "AI use-case discovery &amp; roadmap",
-    ],
+    visibleMarkers: ["Forward Deployed Engineer", "Industrial Compliance Knowledge Platform", "Experience"],
   },
 };
 
@@ -127,12 +126,18 @@ const sitemapUrls = [
   ...cases.map((project) => project.canonical),
 ];
 
-const serviceNames = [
-  "AI 场景诊断与路线设计",
-  "可用原型与价值验证",
-  "系统集成与生产上线",
-  "运行优化与团队交接",
-];
+test("both home descriptions identify the FDE job search in Hangzhou", () => {
+  assert.match(rootPages.zh.title, /风雨.*杭州.*FDE.*求职/);
+  assert.match(rootPages.zh.description, /全职/);
+  assert.match(rootPages.zh.title + rootPages.zh.description, /企业.*AI|AI.*企业/);
+  assert.match(rootPages.en.title, /Fengyu.*FDE.*Resume.*Hangzhou/i);
+  assert.match(rootPages.en.description, /full[- ]time/i);
+  assert.match(rootPages.en.description, /enterprise.*AI|AI.*enterprise/i);
+  for (const home of Object.values(rootPages)) {
+    assert.match(home.description, /FDE|前沿部署工程师|Forward Deployed Engineer/i);
+    assert.doesNotMatch(home.title + home.description, /承接|报价|咨询服务|for hire|consulting services/i);
+  }
+});
 
 const readProjectFile = (path) => readFile(new URL(path, projectRoot), "utf8");
 
@@ -201,6 +206,12 @@ function assertDocument(html, specification) {
   );
   assert.equal(documentTitle(html), specification.pageTitle ?? specification.title);
   assert.equal(metadataContent(html, "name", "description"), specification.description);
+  if (!("slug" in specification)) {
+    assert.equal(metadataContent(html, "property", "og:title"), specification.title);
+    assert.equal(metadataContent(html, "property", "og:description"), specification.description);
+    assert.equal(metadataContent(html, "name", "twitter:title"), specification.title);
+    assert.equal(metadataContent(html, "name", "twitter:description"), specification.description);
+  }
   assert.equal(canonicalHref(html), specification.canonical);
 
   const alternates = alternateHrefs(html);
@@ -300,7 +311,6 @@ function assertFactualLinkedData(html) {
   const entities = collectTypedEntities(documents);
   const websites = entities.filter((entity) => hasType(entity, "WebSite"));
   const people = entities.filter((entity) => hasType(entity, "Person"));
-  const services = entities.filter((entity) => hasType(entity, "Service"));
   const creativeWorks = entities.filter((entity) => hasType(entity, "CreativeWork"));
 
   assert.ok(websites.some((website) => website.url === primaryRoot), "WebSite should use the canonical root URL");
@@ -314,11 +324,9 @@ function assertFactualLinkedData(html) {
   );
   assertLearningResource(entities);
 
-  assert.deepEqual(
-    services.map((service) => service.name).sort(),
-    [...serviceNames].sort(),
-    "the graph should describe the four published services without inventing offers",
-  );
+  assert.deepEqual(people[0].contactPoint.contactType, ["FDE 全职岗位沟通", "Full-time FDE opportunities"]);
+  assert.equal(people[0].contactPoint.url, primaryRoot + "#contact");
+  assert.equal(people[0].description, rootPages.zh.description);
   assert.deepEqual(
     creativeWorks.map((work) => work.name).sort(),
     cases.map((project) => project.title).sort(),
@@ -362,6 +370,12 @@ function assertStableLocalizedEntities(html) {
   const websites = entities.filter((entity) => hasType(entity, "WebSite"));
   const creativeWorks = entities.filter((entity) => hasType(entity, "CreativeWork"));
   const learningResource = assertLearningResource(entities);
+  for (const entity of entities) {
+    for (const retiredType of ["Service", "Offer", "OfferCatalog"]) {
+      assert.equal(hasType(entity, retiredType), false, "a résumé must not publish commercial offers");
+    }
+  }
+  assert.doesNotMatch(JSON.stringify(entities), /#services|#service-|AI 项目合作|AI project inquiries/i);
 
   assert.equal(websites.length, 1, "each localized home should expose one WebSite entity");
   assert.equal(websites[0]["@id"], `${primaryRoot}#website`);
@@ -473,10 +487,19 @@ test("both generated deployments publish robots and a canonical sitemap", async 
   }
 });
 
-test("llms.txt publishes both FDE learning destinations", async () => {
+test("public documentation links to recruiting, the résumé and the FDE learning destinations", async () => {
   const llms = await readRequiredFile("public/llms.txt", "public llms.txt");
 
-  assert.match(llms, /Standard path: 24 weeks\b/);
+  const readme = await readRequiredFile("README.md", "repository profile");
+  for (const document of [llms, readme]) {
+    assert.match(document, /杭州.*FDE.*全职|杭州.*全职.*FDE/);
+    assert.ok(document.includes(primaryRoot + "#contact"));
+    assert.ok(document.includes(primaryRoot + "fengyu-fde.pdf"));
+    assert.doesNotMatch(document, /## Services|发起合作|商业合作|项目咨询|服务网站|预算范围|项目报价|#services/i);
+    assert.match(document, /虚构数据|fictional data/);
+    assert.doesNotMatch(document, /\/Users\/|\.internal\b|\b1[3-9]\d{9}\b|\/api\//i);
+  }
+  assert.match(llms, /24-week path\b/);
   assert.ok(llms.includes(fdeLearningUrl), "llms.txt should link to the public FDE guide");
   assert.ok(
     llms.includes(fdeLearningRepository),
@@ -484,7 +507,7 @@ test("llms.txt publishes both FDE learning destinations", async () => {
   );
 });
 
-test("both generated roots expose factual WebSite, Person, LearningResource, Service and CreativeWork JSON-LD", async () => {
+test("both generated roots expose factual WebSite, Person, LearningResource and CreativeWork JSON-LD", async () => {
   const githubHtml = await readRequiredFile("dist-github-pages/index.html", "GitHub Pages root output");
   const sitesResponse = await fetchSitesDocument("/");
   assert.equal(sitesResponse.status, 200);

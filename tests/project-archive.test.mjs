@@ -59,16 +59,12 @@ for (const [locale, prefix] of [["zh", "/"], ["en", "/en/"]]) {
 
       const links = body.match(/<a\b[^>]*>/g) ?? [];
       const detail = links.find((tag) => tag.includes(` href="/cases/${id}/"`));
-      const contact = links.find((tag) => tag.includes(` href="${prefix}?case=${id}#contact"`));
+      assert.equal(links.length, 1, "only the full case link belongs here");
       assert.ok(detail, `${id} needs a full case link`);
       assert.match(detail, /hreflang="zh-CN"/i);
-      assert.ok(contact, `${id} needs a localized contact link with project context`);
-      assert.match(contact, /class="system-case-cta"/);
-      for (const link of [detail, contact]) {
-        const label = link.match(/aria-label="([^"]+)"/)?.[1];
-        assert.ok(label?.includes(renderToStaticMarkup(title)), `${id} link needs a project-specific accessible name`);
-      }
-      assert.doesNotMatch(detail + contact, /tabindex="-1"|aria-hidden="true"|\sinert\b/i);
+      const label = detail.match(/aria-label="([^"]+)"/)?.[1];
+      assert.ok(label?.includes(renderToStaticMarkup(title)), `${id} link needs a project-specific accessible name`);
+      assert.doesNotMatch(detail, /tabindex="-1"|aria-hidden="true"|\sinert\b/i);
     }
   });
 }

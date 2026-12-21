@@ -4,17 +4,16 @@ import test from "node:test";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
-test("the locale dictionary covers the full commercial page in both languages", async () => {
+test("the locale dictionary covers the FDE portfolio in both languages", async () => {
   const copy = await read("app/site-copy.ts");
 
   assert.match(copy, /export type Locale = "zh" \| "en"/);
   assert.match(copy, /zh:\s*\{/);
   assert.match(copy, /en:\s*\{/);
-  assert.match(copy, /Fengyu \| FDE for AI Product Delivery/);
-  assert.match(copy, /AI use-case discovery & roadmap/);
-  assert.match(copy, /Anonymized project experience/);
-  assert.match(copy, /prior written permission/);
-  assert.match(copy, /no specific organization or brand endorsement is implied/i);
+  assert.match(copy, /Fengyu \| FDE Resume · Hangzhou/);
+  assert.match(copy, /杭州 FDE 求职简历/);
+  assert.match(copy, /为保护客户隐私/);
+  assert.match(copy, /internal business data are omitted/i);
   assert.doesNotMatch(copy, /\bwude\b|WUDE 项目团队|WUDE project team/i);
   assert.match(copy, /Dabai AI Mental Health Platform/);
   assert.match(copy, /Industrial Compliance Knowledge Platform/);
@@ -25,7 +24,7 @@ test("the locale dictionary covers the full commercial page in both languages", 
     copy,
     /specific responsibilities, duration and measured outcomes are not publicly disclosed/i,
   );
-  assert.match(copy, /AI delivery project \| Initial use-case discussion/);
+  assert.match(copy, /FDE interview invitation/);
 });
 
 test("theme restores safely while language choices navigate to indexable routes", async () => {

@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="dark" data-motion="pending">
+<html lang="zh-CN" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="format-detection" content="telephone=no" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="风雨，前沿部署工程师。帮助团队判断值得做的 AI 场景，完成原型验证、系统集成与生产上线，把业务问题变成可运行的产品。"
+      content="风雨，求职杭州全职 FDE（前沿部署工程师）。独立开发并上线供应链、CRM 和赛事系统，覆盖约 800 家门店、约 20 名销售和约 1 万名参赛者。可查看业务演示、AI 应用案例和简历。"
     />
     <meta name="author" content="风雨" />
     <meta name="robots" content="index, follow" />
@@ -66,28 +66,43 @@
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="zh_CN" />
     <meta property="og:site_name" content="风雨 FDE" />
-    <meta property="og:title" content="风雨｜FDE · AI 产品落地与系统交付" />
+    <meta property="og:title" content="风雨｜杭州 FDE 求职简历 · 企业 AI 应用" />
     <meta
       property="og:description"
-      content="风雨，前沿部署工程师。帮助团队判断值得做的 AI 场景，完成原型验证、系统集成与生产上线，把业务问题变成可运行的产品。"
+      content="风雨，求职杭州全职 FDE（前沿部署工程师）。独立开发并上线供应链、CRM 和赛事系统，覆盖约 800 家门店、约 20 名销售和约 1 万名参赛者。可查看业务演示、AI 应用案例和简历。"
     />
     <meta property="og:url" content="https://wmc837911722-del.github.io/" />
     <meta property="og:image" content="https://wmc837911722-del.github.io/og-fde-brand.png" />
-    <meta property="og:image:alt" content="风雨｜FDE · AI 产品落地与系统交付" />
+    <meta property="og:image:alt" content="风雨｜杭州 FDE 求职简历 · 企业 AI 应用" />
     <meta property="og:image:width" content="1734" />
     <meta property="og:image:height" content="907" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="风雨｜FDE · AI 产品落地与系统交付" />
+    <meta name="twitter:title" content="风雨｜杭州 FDE 求职简历 · 企业 AI 应用" />
     <meta
       name="twitter:description"
-      content="风雨，前沿部署工程师。帮助团队判断值得做的 AI 场景，完成原型验证、系统集成与生产上线，把业务问题变成可运行的产品。"
+      content="风雨，求职杭州全职 FDE（前沿部署工程师）。独立开发并上线供应链、CRM 和赛事系统，覆盖约 800 家门店、约 20 名销售和约 1 万名参赛者。可查看业务演示、AI 应用案例和简历。"
     />
     <meta name="twitter:image" content="https://wmc837911722-del.github.io/og-fde-brand.png" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <title>风雨｜FDE · AI 产品落地与系统交付</title>
+    <title>风雨｜杭州 FDE 求职简历 · 企业 AI 应用</title>
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // The static home page can warm the PDF before React finishes loading.
+      (function () {
+        var anchor = document.querySelector(".intro-actions a[download]");
+        var network = navigator.connection;
+        if (!anchor || (network && (network.saveData || /2g/.test(network.effectiveType)))) return;
+        var hint = document.createElement("link");
+        hint.rel = "preload";
+        hint.as = "fetch";
+        hint.crossOrigin = "anonymous";
+        hint.fetchPriority = "low";
+        hint.href = anchor.href;
+        document.head.appendChild(hint);
+      })();
+    </script>
     <script type="module" src="./src/main.tsx"></script>
   </body>
 </html>

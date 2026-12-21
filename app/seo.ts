@@ -32,7 +32,7 @@ export function caseMetadata(locale: Locale, caseId: string) {
     title:
       locale === "zh"
         ? `${project.title}｜风雨 FDE 项目案例`
-        : `${project.title} | Fengyu AI Case Study`,
+        : `${project.title} | Fengyu FDE Case Study`,
     description:
       locale === "zh"
         ? `${project.title}：${project.summary}`
@@ -55,7 +55,9 @@ function personNode() {
     email: ["837911722@qq.com", "wmc837911722@gmail.com"],
     sameAs: [GITHUB_PROFILE_URL],
     knowsAbout: [
-      "AI product delivery",
+      "Enterprise AI applications",
+      "Supply chain management",
+      "Customer relationship management",
       "AI agents",
       "Retrieval-augmented generation",
       "System integration",
@@ -64,7 +66,7 @@ function personNode() {
     ],
     contactPoint: {
       "@type": "ContactPoint",
-      contactType: ["AI 项目合作", "AI project inquiries"],
+      contactType: ["FDE 全职岗位沟通", "Full-time FDE opportunities"],
       email: ["837911722@qq.com", "wmc837911722@gmail.com"],
       url: absoluteSiteUrl("/#contact"),
     },
@@ -99,23 +101,6 @@ function webPageNode(locale: Locale) {
     about: { "@id": `${PRIMARY_SITE_URL}/#person` },
     mentions: { "@id": FDE_LEARNING_RESOURCE_ID },
   };
-}
-
-function serviceNodes() {
-  return siteCopy.zh.services.map((service, index) => {
-    const englishService = siteCopy.en.services[index];
-
-    return {
-      "@type": "Service",
-      "@id": `${PRIMARY_SITE_URL}/#service-${service.id}`,
-      name: service.title,
-      alternateName: englishService?.title,
-      description: [service.description, englishService?.description].filter(Boolean),
-      serviceType: [service.tag, englishService?.tag].filter(Boolean),
-      provider: { "@id": `${PRIMARY_SITE_URL}/#person` },
-      url: absoluteSiteUrl("/#services"),
-    };
-  });
 }
 
 function projectNodes() {
@@ -167,7 +152,6 @@ export function homeStructuredData(locale: Locale) {
       websiteNode(),
       webPageNode(locale),
       learningResourceNode(),
-      ...serviceNodes(),
       ...projectNodes(),
     ],
   };

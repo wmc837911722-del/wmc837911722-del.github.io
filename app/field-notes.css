@@ -98,7 +98,7 @@ html[lang] .note-heading h1 {
 :is(.note-contents,.note-copy) details[open] summary::after { transform: translate(-4px,2px) rotate(225deg); }
 .note-copy details p { padding: 0 24px 20px 2px; color: var(--copy); font-size: 16px; }
 .note-evidence { color: var(--copy); font-size: 14px; line-height: 1.85; }
-.note-end { display: flex; justify-content: space-between; margin-top: 32px; border-top: 1px solid var(--rule); padding-top: 12px; color: var(--accent); }
+.note-end { display: flex; flex-wrap: wrap; gap: 0 12px; justify-content: space-between; margin-top: 32px; border-top: 1px solid var(--rule); padding-top: 12px; color: var(--accent); }
 .note-next { display: block; margin-top: 28px; }
 .note-next span { display: block; font-size: 14px; color: var(--copy); margin-bottom: 4px; }
 @media (min-width: 941px) and (max-width: 1260px) {
@@ -149,7 +149,7 @@ html[lang] .note-heading h1 {
   html[lang] .note-heading h1 { font-size: 29px; line-height: 1.45; text-wrap: pretty; }
   .note-meta { gap: 3px 14px; font-size: 13px; }
   .note-meta span:last-child { width: 100%; }
-  .note-end { flex-wrap: wrap; gap: 0 12px; }
+  .note-end .text-action { gap: 4px; }
   .note-copy { font-size: 16px; line-height: 1.9; }
   .note-heading .note-lead { font-size: 17px; margin-top: 17px; }
   .note-copy h2 { font-size: 22px; }

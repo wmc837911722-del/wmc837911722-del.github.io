@@ -38,8 +38,8 @@ test("contact copy identifies the QR as a personal WeChat contact without mislab
     /wechatImageAlt:\s*"[^"]*WeChat QR code[^"]*Fengyu[^"]*"/i,
   );
   assert.doesNotMatch(copy, /显示名为|display name is/i);
-  assert.match(copy, /微信资料所在地：瑞典 西曼兰/);
-  assert.match(copy, /WeChat profile location: Västmanland, Sweden/i);
+  assert.doesNotMatch(copy, /微信资料所在地|瑞典|西曼兰/);
+  assert.doesNotMatch(copy, /WeChat profile location|Västmanland|Sweden/i);
 });
 
 test("contact section renders one self-hosted, accessible and lazy WeChat QR image while retaining both emails", async () => {
@@ -59,8 +59,8 @@ test("contact section renders one self-hosted, accessible and lazy WeChat QR ima
   const height = Number(imageTag.match(/height=\{(\d+)\}/)?.[1]);
   assert.ok(width >= 256, "QR intrinsic width should be explicitly declared");
   assert.ok(height >= 256, "QR intrinsic height should be explicitly declared");
-  assert.equal(width, 888, "the image should preserve the supplied intrinsic width");
-  assert.equal(height, 1131, "the image should preserve the supplied intrinsic height");
+  assert.equal(width, 752, "use the intrinsic width of the contact code");
+  assert.equal(height, width, "only the square code is displayed, without a profile card");
 
   const source = imageTag.match(/src="([^"]+)"/)?.[1];
   assert.ok(source, "expected a literal local QR source");
@@ -68,6 +68,11 @@ test("contact section renders one self-hosted, accessible and lazy WeChat QR ima
   assert.doesNotMatch(source, /^(?:https?:)?\/\//i);
   const asset = await stat(new URL(`public${source}`, projectRoot));
   assert.ok(asset.isFile(), `${source} should resolve to a self-hosted image`);
+  const jpeg = await readFile(new URL(`public${source}`, projectRoot));
+  const frame = jpeg.indexOf(Buffer.from([0xff, 0xc0]));
+  assert.ok(frame > 0, "expected a baseline JPEG");
+  assert.equal(jpeg.readUInt16BE(frame + 5), height);
+  assert.equal(jpeg.readUInt16BE(frame + 7), width);
 
   assert.match(page, /address:\s*"837911722@qq\.com"/);
   assert.match(page, /address:\s*"wmc837911722@gmail\.com"/);

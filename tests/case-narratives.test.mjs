@@ -43,6 +43,9 @@ test("case narratives distinguish independent delivery, team contribution and ev
   const ragZh = getCaseNarrative("zh", detailedCases[1]);
   const ragEn = getCaseNarrative("en", detailedCases[1]);
 
+  assert.doesNotMatch(narrativeSource, /合作与证据边界|类似项目|another project|scope discussion/i);
+  assert.match(interiorZh.boundaries.body, /品牌标识.*不公开/);
+  assert.match(ragZh.boundaries.body, /团队共同开发.*省略了客户数据/);
   assert.match(JSON.stringify(interiorZh.scope), /个人独立全栈交付/);
   assert.match(JSON.stringify(interiorEn.scope), /independent full-stack delivery/);
   assert.match(ragZh.scope.heading, /团队中的参与范围/);
@@ -56,7 +59,7 @@ test("case narratives distinguish independent delivery, team contribution and ev
   assert.doesNotMatch(narrativeSource, /90\s?%|5\s?分钟|five minutes|5-minute/i);
 });
 
-test("expanded narratives are rendered in both published case pages with contextual contact links", async () => {
+test("expanded narratives are rendered in both published case pages with recruiting links", async () => {
   for (const id of detailedCases) {
     const html = await read(`dist-github-pages/cases/${id}/index.html`);
     for (const sectionId of ["case-detail-problem", "case-detail-facts", "case-detail-decisions", "case-detail-role", "case-detail-evidence"]) {
@@ -67,8 +70,9 @@ test("expanded narratives are rendered in both published case pages with context
     const ctas = [...html.matchAll(/<a class="(?:nav-cta|primary-button)" href="([^"]+)"/g)];
     assert.equal(ctas.length, 2);
     assert.equal(ctas[0][1], ctas[1][1]);
-    assert.ok(ctas[0][1].includes(id), "both case CTAs must preserve the project context");
-    assert.ok(ctas[0][1].endsWith("#contact"));
+    assert.equal(ctas[0][1], "/#contact", "both links lead directly to recruitment contact");
+    assert.match(html, /沟通 FDE 岗位/);
+    assert.doesNotMatch(html, /沟通类似项目|合作与证据边界|新项目周期/);
     assert.doesNotMatch(html, /90\s?%|5\s?分钟|five minutes|5-minute/i);
   }
 });

@@ -60,8 +60,8 @@ const caseNarratives: Record<Locale, Record<string, CaseNarrative>> = {
         measurementNote: "本页未提供可复核的任务样本、统计周期与验收报告，因此不以成功率或业务收益数字作为交付证明。",
       },
       boundaries: {
-        heading: "合作与证据边界",
-        body: "客户品牌和敏感资料保持匿名。可公开的功能与个人交付范围不等于对新项目周期、成本或效果的承诺；类似项目需要根据模型供应商、业务流程与验收口径重新确认范围。",
+        heading: "公开范围",
+        body: "我负责设计工作台、运营后台和 Java 后端。项目截图已去除品牌标识，用户素材、账号信息和内部运营数据不公开。",
       },
     },
     "enterprise-rag-mcp-assistant": {
@@ -103,7 +103,7 @@ const caseNarratives: Record<Locale, Record<string, CaseNarrative>> = {
       },
       boundaries: {
         heading: "团队贡献与验证边界",
-        body: "本人职责限定于所列参与范围，不代表独立完成整个企业系统。客户数据、团队成员和未获授权材料不公开；类似项目的数据权限、查询边界与评测方式需要单独确认，不能由本案例的技术选型推定。",
+        body: "这套系统由团队共同开发。我参与检索、工具接入、问答界面和模型部署。案例省略了客户数据、成员信息与内部权限配置。",
       },
     },
   },
@@ -146,8 +146,8 @@ const caseNarratives: Record<Locale, Record<string, CaseNarrative>> = {
         measurementNote: "This page does not provide auditable task samples, a measurement period or acceptance reports, so success-rate and business-impact figures are not used as delivery evidence.",
       },
       boundaries: {
-        heading: "Collaboration and evidence boundaries",
-        body: "Client branding and sensitive material remain anonymous. Published features and delivery scope do not establish a timeline, cost or outcome for another project. Model providers, business flows and acceptance criteria need their own scope discussion.",
+        heading: "What I can share",
+        body: "I built the design workspace, the admin console and the Java backend. The screenshot omits brand identifiers. User assets, account information and internal reporting data remain private.",
       },
     },
     "enterprise-rag-mcp-assistant": {
@@ -189,7 +189,7 @@ const caseNarratives: Record<Locale, Record<string, CaseNarrative>> = {
       },
       boundaries: {
         heading: "Team contribution and validation boundaries",
-        body: "My responsibilities are limited to the contributions listed here, rather than independent delivery of the entire enterprise system. Client data, team details and unapproved material remain private. Data permissions, query boundaries and evaluation methods require a separate discussion for another project.",
+        body: "I worked with the team on retrieval, tool integration, the Q&A interface and model deployment. Customer data, team identities and internal access rules remain private.",
       },
     },
   },

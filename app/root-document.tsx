@@ -27,7 +27,6 @@ export default function RootDocument({
     <html
       lang={lang}
       data-theme="dark"
-      data-motion="pending"
       suppressHydrationWarning
     >
       <head>

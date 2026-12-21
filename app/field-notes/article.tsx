@@ -1,3 +1,4 @@
+import { ResumeDownload } from "../resume-download";
 import { WeChatID } from "../contact-copy";
 import { absoluteSiteUrl, jsonLd, localePaths } from "../seo";
 import { fdeNotes, hasDemo, noteMetadata, notePath, projectPath, vibeNotes, type Note } from "./catalog";
@@ -129,7 +130,7 @@ export default function FieldNote({ note }: { note: Note }) {
             </section>
             <div className="note-end">
               <a href={indexPath}>返回 {meta.series}</a>
-              <a href="/fengyu-fde.pdf" download>下载简历</a>
+              <ResumeDownload locale="zh" article />
               <a href="#start">回到顶部</a>
             </div>
             <a className="note-next" href={notePath(next)}>

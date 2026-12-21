@@ -9,21 +9,6 @@ function sectionById(html, id) {
   return section;
 }
 
-function assertAnonymizedExperienceStructure(section) {
-  assert.equal(
-    (section.match(/class="partner-ribbon-lane(?: partner-ribbon-lane--reverse)?"/g) ?? []).length,
-    3,
-  );
-  assert.equal((section.match(/class="partner-ribbon-tile"/g) ?? []).length, 48);
-  assert.equal((section.match(/data-kind="anonymous"/g) ?? []).length, 48);
-  assert.equal((section.match(/role="group"/g) ?? []).length, 4);
-  assert.doesNotMatch(section, /<img\b|data-kind="brand"|partner-ribbons/i);
-  assert.doesNotMatch(
-    section,
-    /宁波复能稀土新材料股份有限公司|温州橙绘科技有限公司|万科|中国工商银行|华润置地|Vanke|ICBC|CR Land/i,
-  );
-}
-
 function assertHomeSectionOrder(html) {
   const about = html.indexOf('id="about"');
   const learning = html.indexOf('id="fde-learning"');
@@ -61,16 +46,12 @@ test("server-renders the English route with an English root document", async () 
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
-  assert.match(html, /<html lang="en" data-theme="dark" data-motion="pending">/);
+  assert.match(html, /<html lang="en" data-theme="dark">/);
   assert.match(html, /<main[^>]*lang="en"/);
-  assert.match(html, /<title>Fengyu \| FDE for AI Product Delivery<\/title>/);
+  assert.match(html, /<title>Fengyu \| FDE Resume · Hangzhou<\/title>/);
   assert.match(html, /Forward Deployed Engineer/);
-  const partnerHtml = sectionById(html, "partners");
-  assertAnonymizedExperienceStructure(partnerHtml);
-  assert.match(partnerHtml, /Anonymized project experience/i);
-  assert.match(partnerHtml, /prior written permission/i);
-  assert.match(partnerHtml, /does not identify or imply any specific organization/i);
-  assert.match(partnerHtml, /does not represent any organization[\s\S]*endorsement[\s\S]*recommendation/i);
+  assert.match(html, /full-time FDE role/);
+  assert.doesNotMatch(html, /project brief|id="partners"|id="services"/);
   assertGuideSection(sectionById(html, "fde-learning"), "en");
   assertHomeSectionOrder(html);
   assert.doesNotMatch(html, /\bwude\b/i);
@@ -83,17 +64,12 @@ test("server-renders the complete FDE portfolio", async () => {
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
-  assert.match(html, /<html lang="zh-CN" data-theme="dark" data-motion="pending">/);
-  assert.match(html, /<title>风雨｜FDE · AI 产品落地与系统交付<\/title>/);
+  assert.match(html, /<html lang="zh-CN" data-theme="dark">/);
+  assert.match(html, /<title>风雨｜杭州 FDE 求职简历 · 企业 AI 应用<\/title>/);
   assert.match(html, /你好，我是/);
-  assert.match(html, /id="services"/);
-  assert.match(html, /id="partners"/);
-  const partnerHtml = sectionById(html, "partners");
-  assertAnonymizedExperienceStructure(partnerHtml);
-  assert.match(partnerHtml, /匿名项目经验/);
-  assert.match(partnerHtml, /未经相关权利方事先书面许可/);
-  assert.match(partnerHtml, /不指向或暗示任何特定企业/);
-  assert.match(partnerHtml, /不代表任何企业[\s\S]*推荐或背书/);
+  assert.match(html, /id="experience"/);
+  assert.doesNotMatch(html, /id="services"|id="partners"|partner-ribbon|合作方式/);
+  assert.match(html, /全职 FDE/);
   assertGuideSection(sectionById(html, "fde-learning"), "zh");
   assertHomeSectionOrder(html);
   assert.doesNotMatch(html, /\bwude\b/i);
@@ -107,7 +83,7 @@ test("server-renders the complete FDE portfolio", async () => {
   assert.match(html, /智能 SRE 运维助手/);
   assert.match(html, /生成式内容调度平台/);
   assert.equal((html.match(/data-case-id=/g) ?? []).length, 7);
-  assert.equal((html.match(/class="system-case-cta" href="\/\?case=[a-z0-9-]+#contact"/g) ?? []).length, 7);
+  assert.doesNotMatch(html, /system-case-cta|预算范围|接单/);
   assert.equal((html.match(/>项目主导者</g) ?? []).length, 4);
   assert.match(html, />独立全栈开发</);
   assert.match(html, />独立开发</);
@@ -116,10 +92,10 @@ test("server-renders the complete FDE portfolio", async () => {
   assert.doesNotMatch(html, /具体职责(?:边界)?、(?:参与)?周期与量化结果(?:尚)?未公开/);
   assert.doesNotMatch(html, /wude-case-details/);
   assert.doesNotMatch(html, /cs-wude\.github\.io|github\.com\/CS-wude/i);
-  assert.match(html, /id="process"/);
+  assert.doesNotMatch(html, /id="process"/);
   assert.match(html, /id="about"/);
   assert.match(html, /id="contact"/);
-  assert.match(html, /聊聊合作/);
+  assert.match(html, /发送职位介绍/);
   assert.match(html, /我是风雨，前沿部署工程师/);
   assert.match(html, /class="preference-control language-control"/);
   assert.match(html, /class="preference-control theme-control"/);
@@ -128,24 +104,10 @@ test("server-renders the complete FDE portfolio", async () => {
   assert.doesNotMatch(html, /codex-preview/);
 });
 
-test("loads GSAP after mount and cleans up responsive animations", async () => {
-  const [page, css] = await Promise.all([
-    readFile(new URL("../app/home.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
-  ]);
-
-  assert.doesNotMatch(
-    page,
-    /^import .* from ["'](?:@gsap\/react|gsap(?:\/ScrollTrigger)?)["'];?$/m,
-  );
-  assert.match(page, /useEffect\(\(\) =>/);
-  assert.match(page, /import\("gsap"\)/);
-  assert.match(page, /import\("gsap\/ScrollTrigger"\)/);
-  assert.match(page, /mobile:\s*"\(max-width:\s*799px\)"/);
-  assert.match(page, /media\.revert\(\)/);
-  assert.match(page, /startAnimations\(\)\.catch/);
-  assert.match(page, /removeEventListener\("pointermove"/);
-  assert.match(css, /html\[data-motion="pending"\]/);
-  assert.match(css, /animation:\s*motion-fallback/);
-  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+test("scroll progress uses native CSS and respects motion preferences", async () => {
+  const page = await readFile(new URL("../app/home.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/portfolio.css", import.meta.url), "utf8");
+  assert.doesNotMatch(page, /import\(["']gsap/);
+  assert.match(css, /animation-timeline: scroll\(root\)/);
+  assert.match(css, /prefers-reduced-motion:\s*no-preference/);
 });

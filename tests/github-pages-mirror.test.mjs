@@ -34,14 +34,14 @@ test("GitHub Pages metadata and assets have no blocked external dependency", asy
   assert.match(html, /<html lang="zh-CN"/);
   assert.match(html, /data-theme="dark"/);
   assert.match(html, /fengyu:theme:v1/);
-  assert.match(html, /<title>风雨｜FDE · AI 产品落地与系统交付<\/title>/);
+  assert.match(html, /<title>风雨｜杭州 FDE 求职简历 · 企业 AI 应用<\/title>/);
   assert.match(
     html,
-    /<meta property="og:title" content="风雨｜FDE · AI 产品落地与系统交付" \/>/,
+    /<meta property="og:title" content="风雨｜杭州 FDE 求职简历 · 企业 AI 应用" \/>/,
   );
   assert.match(
     html,
-    /<meta name="twitter:title" content="风雨｜FDE · AI 产品落地与系统交付" \/>/,
+    /<meta name="twitter:title" content="风雨｜杭州 FDE 求职简历 · 企业 AI 应用" \/>/,
   );
   assert.match(html, /rel="canonical" href="https:\/\/wmc837911722-del\.github\.io\/"/);
   assert.match(html, /rel="icon" href="\/favicon\.svg"/);
@@ -66,33 +66,9 @@ test("GitHub Pages output contains pre-rendered portfolio content", async () => 
   ]);
 
   assert.match(html, /你好，我是/);
-  assert.match(html, /id="services"/);
   assert.match(html, /id="experience"/);
-  assert.match(html, /id="partners"/);
-  const partnerHtml = sectionById(html, "partners");
-  const englishPartnerHtml = sectionById(englishHtml, "partners");
-  for (const section of [partnerHtml, englishPartnerHtml]) {
-    assert.equal(
-      (section.match(/class="partner-ribbon-lane(?: partner-ribbon-lane--reverse)?"/g) ?? []).length,
-      3,
-    );
-    assert.equal((section.match(/class="partner-ribbon-tile"/g) ?? []).length, 48);
-    assert.equal((section.match(/data-kind="anonymous"/g) ?? []).length, 48);
-    assert.equal((section.match(/role="group"/g) ?? []).length, 4);
-    assert.doesNotMatch(section, /<img\b|data-kind="brand"|partner-ribbons/i);
-    assert.doesNotMatch(
-      section,
-      /宁波复能稀土新材料股份有限公司|温州橙绘科技有限公司|万科|中国工商银行|华润置地|Vanke|ICBC|CR Land/i,
-    );
-  }
-  assert.match(partnerHtml, /匿名项目经验/);
-  assert.match(partnerHtml, /未经相关权利方事先书面许可/);
-  assert.match(partnerHtml, /不指向或暗示任何特定企业/);
-  assert.match(partnerHtml, /不代表任何企业[\s\S]*推荐或背书/);
-  assert.match(englishPartnerHtml, /Anonymized project experience/i);
-  assert.match(englishPartnerHtml, /prior written permission/i);
-  assert.match(englishPartnerHtml, /does not identify or imply any specific organization/i);
-  assert.match(englishPartnerHtml, /does not represent any organization[\s\S]*endorsement[\s\S]*recommendation/i);
+  assert.doesNotMatch(html, /id="services"|id="partners"|partner-ribbon|合作方式/);
+  assert.match(html, /全职 FDE/);
   assertGuideSection(sectionById(html, "fde-learning"), "zh");
   assertGuideSection(sectionById(englishHtml, "fde-learning"), "en");
   assertHomeSectionOrder(html);
@@ -110,7 +86,7 @@ test("GitHub Pages output contains pre-rendered portfolio content", async () => 
   assert.match(html, /智能 SRE 运维助手/);
   assert.match(html, /生成式内容调度平台/);
   assert.equal((html.match(/data-case-id=/g) ?? []).length, 7);
-  assert.equal((html.match(/class="system-case-cta" href="\/\?case=[a-z0-9-]+#contact"/g) ?? []).length, 7);
+  assert.doesNotMatch(html, /system-case-cta|预算范围|接单/);
   assert.equal((html.match(/>项目主导者</g) ?? []).length, 4);
   assert.match(html, />独立全栈开发</);
   assert.match(html, />独立开发</);
@@ -120,7 +96,7 @@ test("GitHub Pages output contains pre-rendered portfolio content", async () => 
   assert.match(html, /class="preference-control language-control"/);
   assert.match(html, /class="preference-control theme-control"/);
   assert.doesNotMatch(html, /cs-wude\.github\.io|github\.com\/CS-wude/i);
-  assert.match(html, /id="process"/);
+  assert.doesNotMatch(html, /id="process"/);
   assert.match(html, /id="contact"/);
   assert.doesNotMatch(html, /chatgpt\.site/);
 });

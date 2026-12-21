@@ -1,11 +1,12 @@
 "use client";
 
-import { type MouseEvent, useEffect, useRef, useState } from "react";
-import { Mark, Icon, SelectedWork, Experience } from "./portfolio";
+import { useEffect, useRef, useState } from "react";
+import { Mark, Icon, SelectedWork, Experience, Reach } from "./portfolio";
+import { ResumeDownload } from "./resume-download";
 import { EmailCopy, WeChatID } from "./contact-copy";
 import { FieldNotes } from "./field-notes/list";
 import { siteCopy, type Locale } from "./site-copy";
-import { contactBrief, contactPath, readContactContext, resolveContactContext, restoreInitialContactAnchor, type ContactContext } from "./contact-context";
+import { restoreInitialContactAnchor } from "./contact-context";
 import {
   GITHUB_PROFILE_URL,
   FDE_TEMPLATES_URL,
@@ -17,14 +18,6 @@ import {
 } from "./seo";
 
 type Theme = "dark" | "light";
-type PartnerTile = {
-  eyebrow: string;
-  kind: string;
-  mark: string;
-  name: string;
-  note: string;
-};
-
 const LOCALE_STORAGE_KEY = "fengyu:locale:v1";
 const THEME_STORAGE_KEY = "fengyu:theme:v1";
 const contactEmails = [
@@ -32,43 +25,7 @@ const contactEmails = [
   { label: "GMAIL", address: "wmc837911722@gmail.com" },
 ];
 
-function refreshScrollLayout() {
-  void import("gsap/ScrollTrigger").then(({ ScrollTrigger }) => {
-    ScrollTrigger.refresh(true);
-  }).catch(() => {
-    // Native links and disclosures remain usable if animation loading fails.
-  });
-}
-
-function PartnerTileContent({ tile }: { tile: PartnerTile }) {
-  return (
-    <>
-      <span className="brand-eyebrow">{tile.eyebrow}</span>
-      <strong className="brand-mark">{tile.mark}</strong>
-      <span className="brand-name">{tile.name}</span>
-      <small>{tile.note}</small>
-      {tile.kind === "cta" ? <span className="brand-arrow" aria-hidden="true">→</span> : null}
-    </>
-  );
-}
-
-function PartnerRibbonTile({ tile }: { tile: PartnerTile }) {
-  return (
-    <div className="partner-ribbon-tile" data-kind={tile.kind}>
-      <strong className="partner-ribbon-mark">{tile.mark}</strong>
-      <span className="partner-ribbon-name">{tile.name}</span>
-      <span className="sr-only">{tile.note}</span>
-    </div>
-  );
-}
-
-function ProjectArchive({
-  locale,
-  selectContact,
-}: {
-  locale: Locale;
-  selectContact: (event: MouseEvent<HTMLAnchorElement>, context: ContactContext) => void;
-}) {
+function ProjectArchive({ locale }: { locale: Locale }) {
   const zh = locale === "zh";
   const copy = siteCopy[locale];
   const readCase = zh ? "查看完整案例" : "Full case in Chinese";
@@ -83,7 +40,6 @@ function ProjectArchive({
 
   const syncArchive = () => {
     setAllOpen(!archive.current?.querySelector("details:not([open])"));
-    refreshScrollLayout();
   };
 
   return (
@@ -132,14 +88,6 @@ function ProjectArchive({
                 >
                   {readCase}<Icon name="arrow" />
                 </a>
-                <a
-                  className="system-case-cta"
-                  href={contactPath(locale, { kind: "case", id: project.id })}
-                  onClick={(event) => selectContact(event, { kind: "case", id: project.id })}
-                  aria-label={`${copy.caseStudy.discuss} · ${project.title}`}
-                >
-                  {copy.caseStudy.discuss}<Icon name="right" />
-                </a>
               </div>
             </div>
           </details>
@@ -156,21 +104,11 @@ export type HomeProps = {
 };
 
 export default function Home({ initialLocale = "zh" }: HomeProps) {
-  const pageRef = useRef<HTMLElement>(null);
-  const copyResetRef = useRef<number | null>(null);
-  const copyAttemptRef = useRef(0);
   const [locale, setLocale] = useState<Locale>(initialLocale);
   const [theme, setTheme] = useState<Theme>("dark");
   const [preferenceAnnouncement, setPreferenceAnnouncement] = useState("");
-  const [isPartnerMarqueePaused, setIsPartnerMarqueePaused] = useState(false);
-  const [copyState, setCopyState] = useState<
-    "idle" | "copying" | "copied" | "failed"
-  >("idle");
   const copy = siteCopy[locale];
   const structuredData = homeStructuredData(locale);
-  const [contactContext, setContactContext] = useState<ContactContext | null>(null);
-  const selectedContact = resolveContactContext(locale, contactContext);
-  const collaborationBrief = contactBrief(locale, contactContext);
   const zh = locale === "zh";
   const [menuOpen,setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -196,109 +134,8 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
       document.removeEventListener("pointerdown", dismiss);
     };
   }, [menuOpen]);
-  const partnerFooterTiles = copy.partners.tiles.filter(
-    (tile) => tile.kind === "policy" || tile.kind === "cta",
-  );
-
-  const resetBriefStatus = () => {
-    copyAttemptRef.current += 1;
-    if (copyResetRef.current !== null) {
-      window.clearTimeout(copyResetRef.current);
-      copyResetRef.current = null;
-    }
-    setCopyState("idle");
-  };
-
-  const selectContact = (event: MouseEvent<HTMLAnchorElement>, context: ContactContext) => {
-    // Keep open-in-new-tab, modified clicks and the non-JS link working normally.
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    resetBriefStatus();
-    setContactContext(context);
-    const destination = contactPath(locale, context);
-    if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== destination) {
-      window.history.pushState(null, "", destination);
-    }
-    const section = document.getElementById("contact");
-    section?.scrollIntoView({ behavior: "instant", block: "start" });
-    document.getElementById("contact-title")?.focus({ preventScroll: true });
-  };
-
-  const clearContact = () => {
-    resetBriefStatus();
-    setContactContext(null);
-    window.history.pushState(null, "", contactPath(locale));
-    document.getElementById("contact-title")?.focus({ preventScroll: true });
-  };
-
-  useEffect(() => {
-    const synchronizeContact = () => {
-      copyAttemptRef.current += 1;
-      if (copyResetRef.current !== null) {
-        window.clearTimeout(copyResetRef.current);
-        copyResetRef.current = null;
-      }
-      setContactContext(readContactContext(window.location.search));
-      setCopyState("idle");
-    };
-    if (["#services", "#partners", "#process"].includes(window.location.hash)) {
-      const panel = document.querySelector<HTMLDetailsElement>(".cooperation");
-      if (panel) panel.open = true;
-      document.getElementById(window.location.hash.slice(1))?.scrollIntoView({behavior:"instant"});
-    }
-    const frame = window.requestAnimationFrame(synchronizeContact);
-    window.addEventListener("popstate", synchronizeContact);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.removeEventListener("popstate", synchronizeContact);
-    };
-  }, []);
-
-  const copyCollaborationBrief = async () => {
-    const attempt = ++copyAttemptRef.current;
-    const fallbackCopy = () => {
-      const textArea = document.createElement("textarea");
-      textArea.value = collaborationBrief;
-      textArea.setAttribute("readonly", "");
-      textArea.style.position = "fixed";
-      textArea.style.opacity = "0";
-
-      try {
-        document.body.appendChild(textArea);
-        textArea.select();
-        return document.execCommand("copy");
-      } catch {
-        return false;
-      } finally {
-        textArea.remove();
-      }
-    };
-
-    setCopyState("copying");
-    if (copyResetRef.current !== null) {
-      window.clearTimeout(copyResetRef.current);
-      copyResetRef.current = null;
-    }
-
-    let copied = false;
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(collaborationBrief);
-        copied = true;
-      } else {
-        copied = fallbackCopy();
-      }
-    } catch {
-      copied = fallbackCopy();
-    }
-
-    if (attempt !== copyAttemptRef.current) return;
-    setCopyState(copied ? "copied" : "failed");
-    copyResetRef.current = window.setTimeout(() => setCopyState("idle"), 3200);
-  };
 
   const toggleLocale = () => {
-    copyAttemptRef.current += 1;
     const nextLocale: Locale = locale === "zh" ? "en" : "zh";
     document.documentElement.lang = nextLocale === "zh" ? "zh-CN" : "en";
     try {
@@ -306,11 +143,6 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
     } catch {
       // Storage can be unavailable in privacy-restricted browsers.
     }
-    if (copyResetRef.current !== null) {
-      window.clearTimeout(copyResetRef.current);
-      copyResetRef.current = null;
-    }
-    setCopyState("idle");
     setLocale(nextLocale);
     setPreferenceAnnouncement(
       siteCopy[nextLocale].preferences[
@@ -349,157 +181,25 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
   }, [initialLocale]);
 
   useEffect(() => {
-    const frame = window.requestAnimationFrame(refreshScrollLayout);
-    return () => window.cancelAnimationFrame(frame);
-  }, [contactContext]);
-
-  useEffect(() => {
-    document.title = copy.seo.title;
-    const description = document.querySelector<HTMLMetaElement>(
-      'meta[name="description"]',
-    );
-    if (description) description.content = copy.seo.description;
-
-    let disposed = false;
-    const frame = window.requestAnimationFrame(() => {
-      void import("gsap/ScrollTrigger").then(({ ScrollTrigger }) => {
-        if (!disposed) ScrollTrigger.refresh();
-      });
-    });
-    return () => {
-      disposed = true;
-      window.cancelAnimationFrame(frame);
-    };
-  }, [copy.seo.description, copy.seo.title, locale]);
-
-  useEffect(
-    () => () => {
-      if (copyResetRef.current !== null) {
-        window.clearTimeout(copyResetRef.current);
-      }
-    },
-    [],
-  );
-
-  useEffect(() => {
-    let disposed = false;
-    let disposeAnimations = () => {};
-    let contactFrame: number | null = null;
+    if (window.location.hash !== "#contact") return;
     const initialUrl = window.location.href;
-    let contactNavigationInterrupted = false;
-    let removeContactRefreshListener = () => {};
-    const scheduleContactLanding = () => {
-      if (disposed || contactNavigationInterrupted || window.location.hash !== "#contact" || window.location.href !== initialUrl) return;
-      if (contactFrame !== null) window.cancelAnimationFrame(contactFrame);
-      contactFrame = window.requestAnimationFrame(() => restoreInitialContactAnchor(initialUrl, contactNavigationInterrupted));
-    };
-    const contactInterruptEvents = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
-    const stopWatchingContactNavigation = () => {
-      contactInterruptEvents.forEach((event) => window.removeEventListener(event, interruptContactNavigation));
-      window.removeEventListener("load", scheduleContactLanding);
-      window.removeEventListener("pageshow", scheduleContactLanding);
-      removeContactRefreshListener();
-    };
-    const interruptContactNavigation = () => {
-      contactNavigationInterrupted = true;
-      stopWatchingContactNavigation();
-    };
-    contactInterruptEvents.forEach((event) => window.addEventListener(event, interruptContactNavigation, { passive: true }));
-    window.addEventListener("load", scheduleContactLanding);
-    window.addEventListener("pageshow", scheduleContactLanding);
-
-    async function startAnimations() {
-      const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
-        import("gsap"),
-        import("gsap/ScrollTrigger"),
-      ]);
-
-      if (disposed || !pageRef.current) return;
-
-      document.documentElement.removeAttribute("data-motion");
-      gsap.registerPlugin(ScrollTrigger);
-      // ScrollTrigger may refresh again on load and restore an earlier scroll
-      // position. Keep the initial anchor through those real layout events,
-      // stopping as soon as the visitor takes control.
-      if (!contactNavigationInterrupted) {
-        ScrollTrigger.addEventListener("refresh", scheduleContactLanding);
-        removeContactRefreshListener = () => ScrollTrigger.removeEventListener("refresh", scheduleContactLanding);
-      }
-      const select = gsap.utils.selector(pageRef);
-      const media = gsap.matchMedia();
-
-      media.add(
-        {
-          desktop: "(min-width: 800px)",
-          mobile: "(max-width: 799px)",
-          reduceMotion: "(prefers-reduced-motion: reduce)",
-        },
-        (context) => {
-          const { desktop, reduceMotion } = context.conditions as {
-            desktop: boolean;
-            reduceMotion: boolean;
-          };
-
-          if (reduceMotion) return;
-
-          gsap.to(select(".scroll-progress"), {
-            scaleX: 1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: pageRef.current,
-              start: "top top",
-              end: "bottom bottom",
-              scrub: 0.2,
-            },
-          });
-
-          gsap.to(select(".ticker-track"), {
-            xPercent: -33.333,
-            ease: "none",
-            scrollTrigger: {
-              trigger: select(".ticker")[0],
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 1,
-            },
-          });
-
-          if (desktop) {
-            const scene = select(".view-art")[0];
-            const drift = gsap.quickTo(scene, "x", { duration: 1.2, ease: "power2.out" });
-            const follow = (e: PointerEvent) => {
-              if (e.clientY < window.innerHeight && window.scrollY < window.innerHeight) {
-                drift(10 * (e.clientX / window.innerWidth - 0.5));
-              }
-            };
-            window.addEventListener("pointermove", follow, { passive: true });
-            return () => window.removeEventListener("pointermove", follow);
-          }
-        },
-        pageRef,
-      );
-
-      disposeAnimations = () => media.revert();
-      ScrollTrigger.refresh();
+    const controller = new AbortController();
+    const stop = () => controller.abort();
+    const options = { signal: controller.signal, once: true };
+    for (const event of ["wheel", "touchstart", "pointerdown", "keydown"]) {
+      window.addEventListener(event, stop, options);
     }
-
-    void startAnimations().catch(() => {
-      document.documentElement.removeAttribute("data-motion");
-    }).finally(() => {
-      scheduleContactLanding();
-    });
-
+    const restore = () => restoreInitialContactAnchor(initialUrl, controller.signal.aborted);
+    const frame = window.requestAnimationFrame(restore);
+    window.addEventListener("load", restore, options);
     return () => {
-      disposed = true;
-      if (contactFrame !== null) window.cancelAnimationFrame(contactFrame);
-      stopWatchingContactNavigation();
-      document.documentElement.removeAttribute("data-motion");
-      disposeAnimations();
+      window.cancelAnimationFrame(frame);
+      stop();
     };
   }, []);
 
   return (
-    <main className="portfolio" ref={pageRef} lang={locale === "zh" ? "zh-CN" : "en"}>
+    <main className="portfolio" lang={locale === "zh" ? "zh-CN" : "en"}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }}
@@ -519,7 +219,6 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
             <a href="#field-notes">{zh?"实战复盘":"Field notes"}</a>
             <a href="#vibe-coding">Vibe Coding</a>
             <a href="#case-study">{copy.header.caseStudy}</a>
-            <a href="#fde-learning">{copy.header.fdeLearning}</a>
             <a className="menu-contact" href="#contact">{zh?"联系我":"Contact"}</a>
           </nav>
           <div
@@ -582,10 +281,13 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
               <strong>{zh ? "前沿部署工程师" : "Forward Deployed Engineer"} <b>FDE</b></strong>
               <span><Icon name="pin"/>{zh?"杭州":"Hangzhou"}</span>
             </div>
-            <p>{zh ? "我用 Java、Python 和 AI Agent 开发企业应用。独立开发并上线了供应链、CRM 和台球赛事系统。" : "I build practical tools with Java, Python and AI agents. I independently shipped a supply chain system, a CRM and a billiards platform."}</p>
+            <p>{zh
+              ? "正在寻找全职 FDE 岗位。我用 Java、Python 和 AI Agent 开发企业应用，独立完成了供应链、CRM 和赛事系统从需求梳理到上线的工作。"
+              : "I’m looking for a full-time FDE role. I build enterprise apps and AI agents with Java and Python. I took three systems from requirements to launch."}</p>
+            <Reach locale={locale} />
             <div className="intro-actions">
-              <a className="fy-action strong" href="#featured-work">{zh?"查看项目":"View projects"}<Icon name="down"/></a>
-              <a className="fy-action" href="/fengyu-fde.pdf" download><Icon name="download"/>{zh?"下载简历":"CV (中文)"}</a>
+              <ResumeDownload locale={locale} primary />
+              <a className="fy-action" href="#featured-work">{zh?"查看项目":"Projects"}<Icon name="down"/></a>
             </div>
             <WeChatID locale={locale} />
           </div>
@@ -596,133 +298,13 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
       <Experience locale={locale}/>
       <FieldNotes locale={locale}/>
 
-      <ProjectArchive locale={locale} selectContact={selectContact} />
+      <ProjectArchive locale={locale} />
 
       <section className="about" id="about">
         <div className="about-copy">
           <h2>{zh?"关于我":"About me"}</h2>
           <p>{zh?"我是风雨，前沿部署工程师。我的工作是把业务难题拆成可验证的步骤，再把模型接入团队每天使用的系统。比如在制造业助手里，查设备手册要能定位原文，查库存则要从仓储系统取数。两种问题出现在同一个对话框里，背后的数据来源各不相同。":"I’m Fengyu, a forward deployed engineer. In my manufacturing assistant, looking up a machine manual calls for a source citation. A stock check needs fresh data from the warehouse. My work is to make both answers easy to get from one conversation."}</p>
         </div>
-        <details className="cooperation" onToggle={refreshScrollLayout}>
-          <summary>{zh?"聊聊合作方式与交付范围":"Services and collaboration"}</summary>
-          <section className="ticker" aria-label={copy.ticker.aria}>
-            <div className="ticker-track">
-              {[0, 1, 2].map((group) => (
-                <div className="ticker-group" key={group} aria-hidden={group > 0}>
-                  {copy.ticker.items.map((item, index) => (
-                    <span className="ticker-item" key={`${group}-${index}`}>
-                      <span>{item}</span>
-                      <i aria-hidden="true" />
-                    </span>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section className="section services" id="services">
-            <h3>{zh?"开发服务":"Services"}</h3>
-            <div className="service-list">
-              {copy.services.map((service) => (
-                <a
-                  className="service-card"
-                  href={contactPath(locale, { kind: "service", id: service.id })}
-                  onClick={(event) => selectContact(event, { kind: "service", id: service.id })}
-                  key={service.id}
-                  aria-label={`${copy.serviceAria}: ${service.title}`}
-                >
-                  <div className="service-number">{service.number}</div>
-                  <div className="service-main">
-                    <p className="service-type">{service.tag}</p>
-                    <h3>{service.title}</h3>
-                    <p>{service.description}</p>
-                  </div>
-                  <ul>
-                    {service.items.map((item, index) => <li key={index}>{item}</li>)}
-                  </ul>
-                  <span className="card-arrow" aria-hidden="true">
-                    <span className="card-arrow-glyph">↗</span>
-                  </span>
-                </a>
-              ))}
-            </div>
-          </section>
-
-          <section className="section partners" id="partners" aria-labelledby="partners-title">
-            <h3 id="partners-title">{copy.partners.labelLocal}</h3>
-            <p className="partner-intro">{copy.partners.intro}</p>
-            <div className="partner-marquee-toolbar">
-              <button
-                className="partner-marquee-toggle"
-                type="button"
-                aria-controls="experience-ribbon-stack"
-                aria-pressed={isPartnerMarqueePaused}
-                onClick={() => setIsPartnerMarqueePaused((paused) => !paused)}
-              >
-                {copy.partners.pauseMotion}
-              </button>
-            </div>
-            <div className="partner-marquee-shell">
-              <div
-                className={`partner-marquee${isPartnerMarqueePaused ? " is-paused" : ""}`}
-                aria-label={copy.partners.aria}
-                role="group"
-              >
-                <div className="partner-ribbon-stack" id="experience-ribbon-stack">
-                  {copy.partners.rows.map((row, rowIndex) => (
-                    <div
-                      className={`partner-ribbon-lane${rowIndex === 1 ? " partner-ribbon-lane--reverse" : ""}`}
-                      key={row.id}
-                      role="group"
-                      aria-label={row.label}
-                    >
-                      <div className="partner-ribbon-track">
-                        {[0, 1].map((groupIndex) => (
-                          <ul
-                            className="partner-ribbon-group"
-                            aria-hidden={groupIndex === 1 ? true : undefined}
-                            inert={groupIndex === 1 ? true : undefined}
-                            key={groupIndex}
-                          >
-                            {row.items.map((tile) => (
-                              <li className="partner-ribbon-item" key={tile.id}>
-                                <PartnerRibbonTile tile={tile} />
-                              </li>
-                            ))}
-                          </ul>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-            <div className="partner-wall-footer">
-              {partnerFooterTiles.map((tile) => tile.kind === "cta" ? (
-                <a className="brand-tile brand-tile--cta" href="#contact" key={tile.id}>
-                  <PartnerTileContent tile={tile} />
-                </a>
-              ) : (
-                <article className={`brand-tile brand-tile--${tile.kind}`} key={tile.id}>
-                  <PartnerTileContent tile={tile} />
-                </article>
-              ))}
-            </div>
-          </section>
-
-          <section className="section process" id="process">
-            <h3>{zh?"合作方式":"How I work"}</h3>
-            <ol className="steps">
-              {copy.process.steps.map((step) => (
-                <li className="section-reveal" key={step.id}>
-                  <span className="step-number">{step.number}</span><span className="step-tag">{step.tag}</span>
-                  <div><h3>{step.title}</h3><p>{step.description}</p></div>
-                </li>
-              ))}
-            </ol>
-          </section>
-
-        </details>
       </section>
 
       <section className="section fde-learning" id="fde-learning" aria-labelledby="fde-learning-title">
@@ -758,25 +340,17 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
 
       <section className="contact" id="contact">
         <h2 id="contact-title" tabIndex={-1}>{zh?"联系我":"Get in touch"}</h2>
-        <div className="contact-bottom section-reveal">
+        <div className="contact-bottom">
           <div className="contact-copy">
-            <p>{zh?"欢迎交流 FDE 岗位、AI 应用与项目合作。":"Get in touch about FDE roles, AI applications or project work."}</p>
-            {selectedContact ? (
-              <div className="contact-context" role="status" aria-live="polite">
-                <span>{copy.contact.contextLabel}: <strong>{selectedContact.title}</strong></span>
-                <button type="button" onClick={clearContact}>{copy.contact.clearContext}</button>
-              </div>
-            ) : null}
-            <details className="contact-brief-preview" onToggle={refreshScrollLayout}>
-              <summary>{copy.contact.previewLabel}</summary>
-              <pre>{collaborationBrief}</pre>
-            </details>
+            <p>{zh
+              ? "求职意向为杭州全职 FDE，方向是企业 AI 应用与业务系统集成。欢迎通过邮箱或微信发送职位介绍。"
+              : "I’m looking for a full-time FDE role in Hangzhou, focused on enterprise AI and systems integration. Send me the job description by email or WeChat."}</p>
             <div className="contact-email-list" aria-label={copy.contact.emailListLabel}>
               {contactEmails.map(({ label, address }) => (
                 <div className="email-row" key={address}>
                 <a
                   className="contact-email"
-                  href={`mailto:${address}?subject=${encodeURIComponent(copy.contact.mailSubject)}&body=${encodeURIComponent(collaborationBrief)}`}
+                  href={`mailto:${address}?subject=${encodeURIComponent(copy.contact.mailSubject)}`}
                   aria-label={`${copy.contact.emailAria} ${address} (${label})`}
                 >
                   <span className="contact-email-label">{label}</span><strong>{address}</strong><span className="contact-email-arrow" aria-hidden="true">↗</span>
@@ -795,8 +369,8 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
                 className="contact-wechat-qr"
                 src="/contact/wechat-fengyu.jpg"
                 alt={copy.contact.wechatImageAlt}
-                width={888}
-                height={1131}
+                width={752}
+                height={752}
                 loading="lazy"
                 decoding="async"
               />
@@ -807,11 +381,6 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
               </figcaption>
             </figure>
             </details>
-            <button className="contact-link" type="button" onClick={copyCollaborationBrief} disabled={copyState === "copying"}>
-              <span>{copyState === "copied" ? copy.contact.copyDone : copyState === "failed" ? copy.contact.copyFailed : copyState === "copying" ? copy.contact.copyWorking : copy.contact.copyIdle}</span>
-              <span className="contact-action-code" aria-hidden="true">{copyState === "copied" ? copy.contact.copyCodeDone : copyState === "failed" ? copy.contact.copyCodeFailed : copyState === "copying" ? copy.contact.copyCodeWorking : copy.contact.copyCodeIdle}</span>
-            </button>
-            <span className="sr-only" role="status" aria-live="polite">{copyState === "copied" ? copy.contact.liveDone : copyState === "failed" ? copy.contact.liveFailed : ""}</span>
           </div>
         </div>
       </section>
@@ -821,6 +390,7 @@ export default function Home({ initialLocale = "zh" }: HomeProps) {
         <a href="mailto:837911722@qq.com">837911722@qq.com</a>
         <div className="footer-links">
           <a href={GITHUB_PROFILE_URL} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          <a href="#fde-learning">{copy.header.fdeLearning}</a>
           <a href="#top">{copy.footer.backToTop}</a>
         </div>
       </footer>

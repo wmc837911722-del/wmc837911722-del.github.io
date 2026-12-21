@@ -1,26 +1,20 @@
 # 风雨 / Fengyu — Forward Deployed Engineer
 
-> 风雨帮助团队识别值得投入的 AI 场景，完成可用原型、系统集成、生产上线与持续优化。
+> 风雨在杭州寻找企业 AI 应用方向的 FDE 全职岗位。Fengyu is seeking a full-time Forward Deployed Engineer role in Hangzhou, focused on enterprise AI applications.
 
-Canonical website: https://wmc837911722-del.github.io/
-English overview: https://wmc837911722-del.github.io/en/
-Contact: https://wmc837911722-del.github.io/#contact
-GitHub profile: https://github.com/wmc837911722-del
+- [Chinese portfolio](https://wmc837911722-del.github.io/)
+- [English overview](https://wmc837911722-del.github.io/en/)
+- [Public résumé in Chinese](https://wmc837911722-del.github.io/fengyu-fde.pdf)
+- [Contact about FDE roles](https://wmc837911722-del.github.io/#contact)
+- [GitHub profile](https://github.com/wmc837911722-del)
 
-## Services
+## Systems independently built and deployed
 
-- AI 场景诊断与路线设计
-- 可用原型与价值验证
-- 系统集成与生产上线
-- 运行优化与团队交接
+- The supply chain system covers approximately 800 stores.
+- The CRM supports approximately 20 salespeople.
+- The billiards event platform serves approximately 10,000 participants.
 
-## FDE Learning Guide
-
-- Public Chinese guide: https://wmc837911722-del.github.io/fde-learning/
-- Repository and templates: https://github.com/wmc837911722-del/fde-learning
-- Audience: developers with programming fundamentals and no prior FDE experience
-- Standard path: 24 weeks. Build an enterprise Q&A assistant and practice user interviews, retrieval evaluation and launch checks.
-- The guide does not guarantee employment; current target-role requirements remain authoritative
+The supply chain and CRM systems run on private networks. The figures above describe aggregate usage. Interactive examples use fictional data and omit internal records and company names.
 
 ## FDE and Vibe Coding field notes (Chinese)
 
@@ -47,4 +41,9 @@ GitHub profile: https://github.com/wmc837911722-del
 - https://wmc837911722-del.github.io/cases/sre-copilot/
 - https://wmc837911722-del.github.io/cases/content-orchestration/
 
-Only information approved for disclosure appears on the site. Undisclosed client data, team details, and measured outcomes remain confidential.
+## FDE Learning Guide
+
+- [Chinese guide](https://wmc837911722-del.github.io/fde-learning/)
+- [Repository and templates](https://github.com/wmc837911722-del/fde-learning)
+
+Developers with programming fundamentals can use the 24-week path to build an enterprise Q&A assistant and practice user interviews, retrieval evaluation and launch checks.
